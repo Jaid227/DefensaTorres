@@ -1,73 +1,1846 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Defensa Entrópica</title><style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#141f32;--tile:#1a2a40;--line:#30415a;--text:#edf4ff;--muted:#9bafc9;--accent:#6ee7b7;--path:#8d7550}body.light{color-scheme:light;--bg:#edf2f7;--panel:#fff;--tile:#dde8ef;--line:#bdcddd;--text:#172a40;--muted:#52657c;--accent:#08795b;--path:#c6ad7e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--tile);color:var(--text);padding:10px 14px;border-radius:10px;min-height:42px}button:hover,button.active{border-color:var(--accent);color:var(--accent)}button.primary{background:var(--accent);color:var(--bg);font-weight:750}button:disabled{opacity:.4;cursor:default}input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:8px;max-width:100%;width:100%}header,main,footer{width:min(1240px,100%);margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(22px,4vw,36px);margin:0}h2,h3{margin:0 0 14px}p{line-height:1.6;color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}.hero{padding:clamp(25px,7vw,80px);background:linear-gradient(120deg,var(--panel),var(--tile));border-radius:24px}.hero h2{font-size:clamp(32px,7vw,65px);max-width:750px}.eyebrow{color:var(--accent);letter-spacing:3px;font-size:12px;font-weight:800}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:24px}.cards button{text-align:left;padding:25px;font-size:20px}.cards small{display:block;font-size:13px;color:var(--muted);margin-top:10px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.boardwrap{position:relative;width:100%;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tools button{flex:1 0 auto}.field{display:block;margin-bottom:12px;font-size:13px;color:var(--muted)}.field input,.field select{margin-top:5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:8px 13px;background:var(--tile);border-radius:9px}.hint{font-size:13px}.room{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:15px 0}.room strong{flex:1;min-width:160px}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(700px,94vw);max-height:90vh;padding:24px}dialog::backdrop{background:#000a}.wave{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.group{display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px;margin:8px 0}.notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:14px 22px;border-radius:12px;z-index:10;max-width:94vw;text-align:center;pointer-events:none}footer{text-align:center;font-size:13px}footer a{color:var(--muted)}.hidden{display:none!important}.tower{width:100%;margin:4px 0;text-align:left}.badge{color:var(--accent)}@media(max-width:850px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.cards button{padding:18px}.layout aside{order:2}header,main{padding:12px}.panel{padding:12px}.group{grid-template-columns:1.3fr 1fr auto}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-</style></head><body><header><div><span class="eyebrow">MANDRÁGORA / JUEGOS</span><h1>Defensa Entrópica</h1></div><div class="row"><button id="theme" aria-label="Cambiar tema">☀ Claro</button><button id="sound">♫ Sonido: sí</button></div></header><main id="app"></main><footer><a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">→ © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←</a></footer><dialog id="modal"></dialog><div id="toast" class="notice hidden" role="status"></div>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defensa Entrópica · Tierra y Aire</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f32;--tile:#1a2a40;--line:#30415a;--text:#edf4ff;--muted:#9bafc9;--accent:#6ee7b7;--path:#8d7550}
+body.light{color-scheme:light;--bg:#edf2f7;--panel:#fff;--tile:#dde8ef;--line:#bdcddd;--text:#172a40;--muted:#52657c;--accent:#08795b;--path:#c6ad7e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--tile);color:var(--text);padding:9px 13px;border-radius:10px;min-height:40px;transition:0.15s}
+button:hover:not(:disabled),button.active{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:var(--bg);font-weight:750}
+button:disabled{opacity:.4;cursor:default}
+input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:8px;max-width:100%;width:100%}
+header,main,footer{width:min(1340px,100%);margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,34px);margin:0}
+h2,h3{margin:0 0 12px}
+p{line-height:1.5;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.hero{padding:clamp(25px,6vw,60px);background:linear-gradient(120deg,var(--panel),var(--tile));border-radius:24px}
+.hero h2{font-size:clamp(30px,6vw,58px);max-width:750px}
+.eyebrow{color:var(--accent);letter-spacing:3px;font-size:12px;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:24px}
+.cards button{text-align:left;padding:22px;font-size:19px}
+.cards small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+.boardwrap{position:relative;width:100%;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tools button{flex:1 0 auto;font-size:13px;padding:8px 10px}
+.subtools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;align-items:center}
+.subtools button{min-height:32px;padding:4px 10px;font-size:12px}
+.field{display:block;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.field input,.field select{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{padding:7px 12px;background:var(--tile);border-radius:9px;font-weight:600}
+.hint{font-size:12.5px}
+.room{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0}
+.room strong{flex:1;min-width:160px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(840px,95vw);max-height:90vh;padding:22px;overflow-y:auto}
+dialog::backdrop{background:#0008}
+.wave{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.group{display:grid;grid-template-columns:1.8fr 1fr auto;gap:8px;margin:8px 0}
+.notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:12px;z-index:20;max-width:94vw;text-align:center;pointer-events:none;font-weight:600}
+footer{text-align:center;font-size:13px}
+footer a{color:var(--muted)}
+.hidden{display:none!important}
+.tower-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.tower-btn{width:100%;text-align:left;padding:10px;display:flex;flex-direction:column;gap:3px}
+.tower-btn small{color:var(--muted);font-size:11.5px}
+.badge{color:var(--accent);font-weight:700}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.scroll-box{max-height:260px;overflow-y:auto;padding-right:4px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.codex-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.alert-box{background:rgba(56,189,248,0.14);border:1px solid #38bdf8;color:#bae6fd;padding:10px;border-radius:10px;font-size:12.5px;margin-bottom:10px}
+.diff-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.diff-cards button{text-align:center;padding:16px 10px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.codex-grid{grid-template-columns:1fr}.diff-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="eyebrow">MANDRÁGORA / JUEGOS TÁCTICOS</span>
+    <h1>Defensa Entrópica · Tierra y Aire</h1>
+  </div>
+  <div class="row">
+    <button onclick="openCodex()">📖 Guía Táctica</button>
+    <button id="labelsBtn" onclick="toggleLabels()">🏷 Nombres: sí</button>
+    <button id="theme" aria-label="Cambiar tema">☀ Claro</button>
+    <button id="sound">♫ Sonido: sí</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer><a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">→ © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←</a></footer>
+<dialog id="modal"></dialog>
+<div id="toast" class="notice hidden" role="status"></div>
+
 <script>
 'use strict';
-const $=s=>document.querySelector(s),clone=o=>JSON.parse(JSON.stringify(o));
-const EN=[{name:'Soldado',icon:'●',hp:10,speed:1,leak:1,color:'#fb7185'},{name:'Carrito',icon:'▰',hp:20,speed:1.65,leak:2,color:'#fbbf24'},{name:'Carro mediano',icon:'▰',hp:30,speed:1.15,leak:3,color:'#fb923c'},{name:'Carro grande',icon:'▰',hp:50,speed:.7,leak:10,color:'#c084fc'}];
-const TW=[['Torre chica',1,1.2,2.5,35],['Torre mediana',3,.8,2.8,65],['Torre grande',5,.4,3,110],['Láser chica',8,1.2,3,150],['Láser mediana',10,.8,3.3,210],['Láser grande',15,.4,3.5,290],['Alentadora',0,.3,2.8,90],['Bomba',0,3,2,180]];
-let db;try{db=JSON.parse(localStorage.getItem('defensa-entropica-v1'))}catch{}if(!db||!Array.isArray(db.rooms)||!Array.isArray(db.route))db={rooms:[],route:[],wins:[]};db.wins??=[];
-let room,tool='path',screen='home',game=null,canvas,ctx,routeIndex=-1,soundOn=true,audio,dirty=false;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persist(){try{localStorage.setItem('defensa-entropica-v1',JSON.stringify(db));return true}catch{toast('No se pudo guardar. Exporta una copia JSON.');return false}}
-function toast(s){$('#toast').textContent=s;$('#toast').classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.add('hidden'),3500)}
-function beep(f=440,d=.06){if(!soundOn)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=f;g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.start();o.stop(audio.currentTime+d)}catch{}}
-function applyTheme(light){document.body.classList.toggle('light',light);$('#theme').textContent=light?'☾ Nocturno':'☀ Claro';try{localStorage.setItem('defensa-theme',light?'light':'dark')}catch{}draw()}
-$('#theme').onclick=()=>applyTheme(!document.body.classList.contains('light'));$('#sound').onclick=()=>{soundOn=!soundOn;$('#sound').textContent='♫ Sonido: '+(soundOn?'sí':'no');beep()};try{applyTheme(localStorage.getItem('defensa-theme')==='light')}catch{}
-function fresh(){return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:'Nuevo cuarto',w:16,h:12,path:[],hq:null,bases:[],hp:100,money:350,allowed:TW.map((_,i)=>i),enemies:clone(EN),waves:Array.from({length:3},(_,i)=>[{type:i%3,count:5}])}}
-function nav(s){if(screen==='editor'&&dirty&&!confirm('Hay cambios sin guardar. ¿Salir del editor?'))return;game=null;screen=s;dirty=false;if(s==='home')home();else list(s)}
-function home(){screen='home';$('#app').innerHTML=`<section class="hero"><div class="eyebrow">CONSTRUYE · PRUEBA · RESISTE</div><h2>Tu camino.<br>Tu última defensa.</h2><p>Diseña un recorrido, prepara las hordas y convierte cada base en una oportunidad para resistir.</p><div class="cards"><button onclick="newRoom()">＋ Crear<small>Diseña un nuevo campo de batalla</small></button><button onclick="nav('route')">⚑ Historial y ruta<small>Ordena los cuartos y juega la campaña</small></button><button onclick="nav('saved')">▦ Cuartos guardados<small>Continúa editando tus diseños</small></button></div></section><section class="panel" style="margin-top:18px"><h3>Cómo jugar</h3><p>Coloca el cuartel enemigo → extiende un camino sin cruces → coloca tu cuartel al final. Añade bases y elige las torres disponibles. Durante la partida, toca una base para construir; elimina enemigos para ganar créditos.</p><div class="row"><button onclick="demo()">▶ Probar cuarto de ejemplo</button><button onclick="exportAll()">↓ Exportar respaldo</button><button onclick="document.getElementById('import').click()">↑ Importar respaldo</button><input class="hidden" id="import" type="file" accept=".json,application/json" onchange="importAll(this)"></div><p class="hint">Los cuartos se guardan en este navegador. Exporta un respaldo para trasladarlos a otro dispositivo.</p></section>`}
-function newRoom(){room=fresh();dirty=false;editor()}
-function demo(){room=fresh();room.name='Primera línea';room.path=[{x:1,y:2},...Array.from({length:11},(_,i)=>({x:i+2,y:2})),{x:12,y:3},{x:12,y:4},...Array.from({length:11},(_,i)=>({x:11-i,y:4})),{x:1,y:5},{x:1,y:6},...Array.from({length:12},(_,i)=>({x:i+2,y:6}))];room.hq={x:14,y:6};room.bases=[{x:4,y:3},{x:8,y:3},{x:4,y:5},{x:8,y:5},{x:12,y:7}];editor()}
-function editor(){game=null;screen='editor';$('#app').innerHTML=`<div class="row" style="margin-bottom:14px"><button onclick="nav('home')">← Inicio</button><input aria-label="Nombre del cuarto" id="name" style="flex:1;min-width:140px" maxlength="60" value="${esc(room.name)}" oninput="room.name=this.value;dirty=true"><button onclick="saveRoom()">Guardar</button><button class="primary" onclick="startGame(false)">▶ Probar</button></div><div class="layout"><section class="panel"><div class="tools">${[['spawn','⚑ Enemigo'],['path','━ Camino'],['hq','⌂ Mi cuartel'],['base','▣ Base'],['inspect','⚙ Configurar'],['erase','⌫ Borrar']].map(([id,n])=>`<button data-tool="${id}" onclick="setTool('${id}')">${n}</button>`).join('')}</div><div class="boardwrap"><canvas id="board" aria-label="Tablero del editor"></canvas></div><p id="help" class="hint"></p><div class="row"><button onclick="undoPath()">↶ Quitar último tramo</button><button onclick="configWaves()">⚑ Configurar hordas</button></div></section><aside><section class="panel"><h3>Reglas del cuarto</h3><div class="two"><label class="field">Columnas<select onchange="resizeRoom(+this.value,room.h)">${[10,12,16,20,24].map(n=>`<option ${n===room.w?'selected':''}>${n}</option>`).join('')}</select></label><label class="field">Filas<select onchange="resizeRoom(room.w,+this.value)">${[8,10,12,16,20].map(n=>`<option ${n===room.h?'selected':''}>${n}</option>`).join('')}</select></label></div><label class="field">Vida de tu cuartel<input type="number" min="1" max="10000" value="${room.hp}" onchange="room.hp=bounded(this.value,1,10000,100);dirty=true;this.value=room.hp"></label><label class="field">Créditos iniciales<input type="number" min="0" max="100000" value="${room.money}" onchange="room.money=bounded(this.value,0,100000,350);dirty=true;this.value=room.money"></label><h3>Torres disponibles</h3>${TW.map((t,i)=>`<label class="row hint" style="margin:8px 0"><input style="width:auto" type="checkbox" ${room.allowed.includes(i)?'checked':''} onchange="toggleTower(${i},this.checked)">${t[0]} · ${t[4]} ¤</label>`).join('')}<p class="hint">Daño / intervalo: 1/1.2s, 3/0.8s, 5/0.4s; láser: 8/1.2s, 10/0.8s y 15/0.4s. La alentadora reduce velocidad al 45%. La bomba elimina en un radio de 1.2 casillas y recarga en 3s.</p></section></aside></div>`;setupCanvas();setTool(tool)}
-function bounded(v,min,max,f){v=Number(v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):f}
-function toggleTower(i,on){room.allowed=on?[...new Set([...room.allowed,i])]:room.allowed.filter(x=>x!==i);dirty=true}
-function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));if($('#help'))$('#help').textContent={spawn:'Coloca el cuartel enemigo en una casilla vacía. Tócalo otra vez para configurar hordas.',path:'Toca casillas vecinas al último tramo. No se permiten cruces ni tramos que se toquen lateralmente.',hq:'Coloca tu cuartel junto al último tramo. Cerrará el recorrido.',base:'Coloca bases en casillas libres. Las torres se construyen durante la partida.',inspect:'Toca el cuartel enemigo para configurar hordas o tu cuartel para editar su vida.',erase:'Toca una base, tu cuartel o el último tramo para borrarlo.'}[t];draw()}
-const eq=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-function occupied(p){return room.path.some(q=>eq(p,q))||eq(p,room.hq)||room.bases.some(q=>eq(p,q))}
-function setupCanvas(){canvas=$('#board');ctx=canvas.getContext('2d');canvas.width=room.w*48;canvas.height=room.h*48;canvas.onclick=e=>{let r=canvas.getBoundingClientRect();let p={x:Math.floor((e.clientX-r.left)/r.width*room.w),y:Math.floor((e.clientY-r.top)/r.height*room.h)};if(p.x>=0&&p.y>=0&&p.x<room.w&&p.y<room.h){beep(300,.025);if(game)baseMenu(p);else editCell(p)}};draw()}
-function editCell(p){if(eq(p,room.path[0])&&tool!=='erase'){configWaves();return}if(tool==='inspect'){if(eq(p,room.hq)){let v=prompt('Vida del cuartel',room.hp);if(v!==null){room.hp=bounded(v,1,10000,100);dirty=true;editor()}}return}if(tool==='erase'){let b=room.bases.findIndex(q=>eq(p,q));if(b>=0)room.bases.splice(b,1);else if(eq(p,room.hq))room.hq=null;else if(eq(p,room.path.at(-1))&&!room.hq)room.path.pop();else return toast('Borra primero el cuartel final y después el camino desde el final.');dirty=true;draw();return}if(occupied(p))return toast('Esa casilla ya está ocupada.');if(tool==='spawn'){if(room.path.length)return toast('Solo puede haber un cuartel enemigo.');room.path.push(p);dirty=true;draw();configWaves();return}if(tool==='base')room.bases.push(p);else {if(!room.path.length)return toast('Coloca primero el cuartel enemigo.');if(room.hq)return toast('Quita tu cuartel antes de extender el camino.');if(dist(p,room.path.at(-1))!==1)return toast('Continúa desde el último tramo, sin diagonales.');if(room.path.filter(q=>dist(p,q)===1).length!==1)return toast('Ese tramo crearía una conexión adicional.');if(tool==='hq'){if(room.path.length<2)return toast('Coloca al menos un tramo de camino.');room.hq=p}else room.path.push(p)}dirty=true;draw()}
-function undoPath(){if(room.hq)room.hq=null;else room.path.pop();dirty=true;draw()}
-function resizeRoom(w,h){if([...room.path,...room.bases,...(room.hq?[room.hq]:[])].some(p=>p.x>=w||p.y>=h))return toast('Quita los objetos fuera del nuevo tamaño primero.');room.w=w;room.h=h;dirty=true;editor()}
-function valid(r){if(!r.path||r.path.length<2||!r.hq)return 'Falta conectar los dos cuarteles con un camino.';let cells=[...r.path,r.hq];let keys=new Set;for(let i=0;i<cells.length;i++){let p=cells[i];if(!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.x>=r.w||p.y<0||p.y>=r.h||keys.has(p.x+','+p.y))return 'Camino inválido.';keys.add(p.x+','+p.y);if(i&&dist(p,cells[i-1])!==1)return 'El camino está desconectado.';if(cells.filter(q=>dist(p,q)===1).length!==(i===0||i===cells.length-1?1:2))return 'El camino tiene conexiones adicionales.'}if(!r.allowed.length||!r.bases.length)return 'Añade al menos una base y una torre disponible.';return ''}
-function saveRoom(){room.name=room.name.trim()||'Cuarto sin nombre';let i=db.rooms.findIndex(r=>r.id===room.id);let old=clone(db.rooms);if(i<0)db.rooms.push(clone(room));else db.rooms[i]=clone(room);if(persist()){dirty=false;toast('Cuarto guardado. Puedes añadirlo a la ruta desde el historial.')}else db.rooms=old}
-function showModal(html){$('#modal').innerHTML=html;$('#modal').showModal()}
-function configWaves(){let draft=clone(room);window.waveDraft=draft;renderWaves()}
-function renderWaves(){let d=window.waveDraft;showOrUpdate(`<h2>Cuartel enemigo</h2><p class="hint">Configura 3–12 hordas. Cada grupo contiene de 5 a 10 unidades y aparece en fila. Combina varios grupos por horda.</p><label class="field">Número de hordas<input type="number" min="3" max="12" value="${d.waves.length}" onchange="changeWaves(this.value)"></label><details><summary>Características de los enemigos</summary>${d.enemies.map((e,i)=>`<div class="wave"><b>${e.name}</b><div class="two">${[['hp','Vida',1,10000],['speed','Velocidad (casillas/s)',.1,5],['leak','Daño al cuartel',1,1000]].map(([k,n,min,max])=>`<label class="field">${n}<input type="number" step="${k==='speed'?'.1':'1'}" min="${min}" max="${max}" value="${e[k]}" onchange="waveDraft.enemies[${i}].${k}=bounded(this.value,${min},${max},${e[k]})"></label>`).join('')}</div></div>`).join('')}<p class="hint">Los enemigos avanzan hacia el cuartel y le hacen daño al llegar; no disparan a las torres, por lo que su ataque se configura como daño de llegada.</p></details>${d.waves.map((w,i)=>`<div class="wave"><b>Horda ${i+1}</b>${w.map((g,j)=>`<div class="group"><select aria-label="Tipo de enemigo" onchange="waveDraft.waves[${i}][${j}].type=+this.value">${EN.map((e,k)=>`<option value="${k}" ${g.type===k?'selected':''}>${e.name}</option>`).join('')}</select><input aria-label="Cantidad de enemigos" type="number" min="5" max="10" value="${g.count}" onchange="waveDraft.waves[${i}][${j}].count=Math.round(bounded(this.value,5,10,5));this.value=waveDraft.waves[${i}][${j}].count"><button aria-label="Quitar grupo" onclick="if(waveDraft.waves[${i}].length>1){waveDraft.waves[${i}].splice(${j},1);renderWaves()}">×</button></div>`).join('')}<button onclick="if(waveDraft.waves[${i}].length<8){waveDraft.waves[${i}].push({type:0,count:5});renderWaves()}">＋ Grupo</button></div>`).join('')}<div class="row"><button class="primary" onclick="room.waves=waveDraft.waves;room.enemies=waveDraft.enemies;dirty=true;document.getElementById('modal').close();draw()">Aplicar</button><button onclick="document.getElementById('modal').close()">Cancelar</button></div>`)}
-function showOrUpdate(h){$('#modal').innerHTML=h;if(!$('#modal').open)$('#modal').showModal()}
-function changeWaves(n){n=Math.round(bounded(n,3,12,3));let d=waveDraft;while(d.waves.length<n)d.waves.push([{type:0,count:5}]);d.waves.length=n;renderWaves()}
-function list(s){let route=s==='route';$('#app').innerHTML=`<div class="row"><button onclick="nav('home')">← Inicio</button><h2>${route?'Historial · Ruta de defensa':'Cuartos guardados'}</h2></div><p>${route?'Añade cuartos guardados y ordénalos para jugarlos como una campaña. Cada cuarto comienza con sus propios recursos.':'Edita tus diseños o juega cada cuarto por separado.'}</p><section class="panel">${route?`<div class="row"><select id="addRoom" style="flex:1">${db.rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select><button onclick="addRoute()">＋ Añadir a ruta</button><button class="primary" ${db.route.length?'':'disabled'} onclick="playRoute(0)">▶ Jugar ruta</button></div>`:''}<div>${(route?db.route.map(id=>db.rooms.find(r=>r.id===id)).filter(Boolean):db.rooms).map((r,i)=>`<div class="room"><strong>${route?i+1+'. ':''}${esc(r.name)} ${db.wins.includes(r.id)?'✓':''}</strong><span class="hint">${r.waves.length} hordas · ${r.hp} ♥</span>${route?`<button onclick="moveRoute(${i},-1)" ${i===0?'disabled':''}>↑</button><button onclick="moveRoute(${i},1)" ${i===db.route.length-1?'disabled':''}>↓</button><button onclick="db.route.splice(${i},1);persist();list('route')">Quitar</button>`:`<button onclick="editSaved('${r.id}')">Editar</button><button onclick="playSaved('${r.id}')">Jugar</button><button onclick="deleteRoom('${r.id}')">Eliminar</button>`}</div>`).join('')||'<p>Aún no hay cuartos aquí.</p>'}</div></section>`}
-function editSaved(id){room=clone(db.rooms.find(r=>r.id===id));dirty=false;editor()}function playSaved(id){room=clone(db.rooms.find(r=>r.id===id));startGame(false,'saved')}
-function deleteRoom(id){if(!confirm('¿Eliminar este cuarto y quitarlo de la ruta?'))return;db.rooms=db.rooms.filter(r=>r.id!==id);db.route=db.route.filter(x=>x!==id);persist();list('saved')}
-function addRoute(){let id=$('#addRoom').value;if(!id)return;db.route.push(id);persist();list('route')}
-function moveRoute(i,d){let j=i+d;if(j<0||j>=db.route.length)return;[db.route[i],db.route[j]]=[db.route[j],db.route[i]];persist();list('route')}
-function playRoute(i){routeIndex=i;let r=db.rooms.find(r=>r.id===db.route[i]);if(!r)return toast('No hay cuartos en la ruta.');room=clone(r);startGame(true,'route')}
-function exportAll(){download(JSON.stringify({format:'defensa-entropica',version:1,...db},null,2),'defensa-entropica-respaldo.json')}
-function download(text,name){let url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function safeRoom(r){if(!r||typeof r.id!=='string'||!/^[\w-]{1,100}$/.test(r.id)||typeof r.name!=='string'||r.name.length>60||![10,12,16,20,24].includes(r.w)||![8,10,12,16,20].includes(r.h))throw Error();let ps=[...r.path,...r.bases,...(r.hq?[r.hq]:[])];if(ps.length>r.w*r.h||ps.some(p=>!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.x>=r.w||p.y<0||p.y>=r.h))throw Error();if(new Set(ps.map(p=>p.x+','+p.y)).size!==ps.length)throw Error();if(!Array.isArray(r.allowed)||r.allowed.some(i=>!Number.isInteger(i)||i<0||i>7)||!Number.isFinite(r.hp)||r.hp<1||r.hp>10000||!Number.isFinite(r.money)||r.money<0||r.money>100000||r.waves.length<3||r.waves.length>12||r.waves.some(w=>!Array.isArray(w)||!w.length||w.length>8||w.some(g=>!Number.isInteger(g.type)||g.type<0||g.type>3||!Number.isInteger(g.count)||g.count<5||g.count>10)))throw Error();if(r.enemies.length!==4||r.enemies.some(e=>!Number.isFinite(e.hp)||e.hp<1||e.hp>10000||!Number.isFinite(e.speed)||e.speed<.1||e.speed>5||!Number.isFinite(e.leak)||e.leak<1||e.leak>1000))throw Error();r.enemies=r.enemies.map((e,i)=>({...EN[i],hp:e.hp,speed:e.speed,leak:e.leak}));return r}
-async function importAll(input){try{let file=input.files[0];if(!file)return;if(file.size>2000000)throw Error();let data=JSON.parse(await file.text());if(data.format!=='defensa-entropica'||data.version!==1||!Array.isArray(data.rooms)||data.rooms.length>200||!Array.isArray(data.route)||data.route.length>1000)throw Error();data.rooms.forEach(safeRoom);if(new Set(data.rooms.map(r=>r.id)).size!==data.rooms.length||data.route.some(id=>!data.rooms.some(r=>r.id===id)))throw Error();if(!confirm('¿Importar el respaldo? Reemplazará los cuartos de este navegador.'))return;db={rooms:data.rooms,route:data.route,wins:Array.isArray(data.wins)?data.wins.filter(id=>data.rooms.some(r=>r.id===id)):[]};persist();home();toast('Respaldo importado.')}catch{toast('El respaldo no es válido.')}input.value=''}
-function startGame(route=false,origin='editor'){let error=valid(room);if(error)return toast(error);screen='game';game={route,origin,hp:room.hp,money:room.money,wave:-1,enemies:[],towers:[],queue:[],spawn:0,wait:0,running:false,paused:false,speed:1,kills:0,effects:[],done:false};$('#app').innerHTML=`<div class="row" style="margin-bottom:14px"><button onclick="exitGame()">← ${origin==='editor'?'Editor':'Salir'}</button><h2 style="margin:0;flex:1">${esc(room.name)}</h2><button id="pause" onclick="game.paused=!game.paused;this.textContent=game.paused?'▶ Continuar':'Ⅱ Pausa'">Ⅱ Pausa</button><button onclick="game.speed=game.speed===1?2:1;this.textContent=game.speed+'×'">1×</button></div><div class="row" id="hud" style="margin-bottom:12px"></div><div class="layout"><section class="panel"><div class="boardwrap"><canvas id="board" aria-label="Tablero de defensa"></canvas></div><p class="hint">Toca una base ▣ para construir una torre. Toca una torre para consultar su alcance o venderla.</p></section><aside class="panel"><h3>Centro de mando</h3><p id="status">Prepara tus defensas antes de comenzar.</p><button class="primary" id="next" onclick="nextWave()">▶ Iniciar primera horda</button><p class="hint">Cada baja otorga 8 créditos. Completar una horda otorga 30. Puedes construir durante los ataques. La bomba se recarga después de cada explosión.</p><div id="result"></div></aside></div>`;setupCanvas();hud();draw()}
-function exitGame(){let origin=game.origin;if(!game.done&&!confirm('¿Salir de la partida? Se perderá este intento.'))return;game=null;if(origin==='editor')editor();else nav(origin)}
-function nextWave(){let g=game;if(!g||g.running||g.done)return;g.wave++;g.queue=room.waves[g.wave].flatMap(gr=>Array.from({length:gr.count},()=>gr.type));g.spawn=0;g.running=true;$('#next').disabled=true;$('#status').textContent='Horda en marcha. Protege el cuartel.';beep(600,.15);hud()}
-function hud(){if(!game)return;$('#hud').innerHTML=`<span class="stat">♥ ${Math.max(0,game.hp)} / ${room.hp}</span><span class="stat">¤ ${game.money}</span><span class="stat">Horda ${Math.max(0,game.wave+1)} / ${room.waves.length}</span><span class="stat">Bajas ${game.kills}</span>${game.route?`<span class="stat">Cuarto ${routeIndex+1} / ${db.route.length}</span>`:''}`}
-function pos(e){let path=[...room.path,room.hq],i=Math.min(Math.floor(e.p),path.length-2),t=Math.min(1,e.p-i);return {x:path[i].x+(path[i+1].x-path[i].x)*t,y:path[i].y+(path[i+1].y-path[i].y)*t}}
-function baseMenu(p){let g=game;if(g.done)return;let t=g.towers.find(t=>eq(t,p));if(!room.bases.some(b=>eq(b,p)))return;g.selected=p;g.modalPause=true;draw();if(t){showModal(`<h2>${TW[t.type][0]}</h2><p>Alcance: ${TW[t.type][3]} casillas. ${t.type===6?'Reduce velocidad al 45%.':t.type===7?'Elimina enemigos en el área de explosión.':`Daño: ${TW[t.type][1]}. Intervalo: ${TW[t.type][2]} s.`}</p><div class="row"><button onclick="sellTower(${p.x},${p.y})">Vender · +${Math.floor(TW[t.type][4]*.6)} ¤</button><button onclick="document.getElementById('modal').close()">Cerrar</button></div>`)}else showModal(`<h2>Construir torre</h2><p>Créditos disponibles: ${g.money} ¤</p>${room.allowed.map(i=>`<button class="tower" ${g.money<TW[i][4]?'disabled':''} onclick="buildTower(${p.x},${p.y},${i})">${TW[i][0]} · ${TW[i][4]} ¤ <small> / alcance ${TW[i][3]}</small></button>`).join('')}<button onclick="document.getElementById('modal').close()">Cancelar</button>`)}
-$('#modal').addEventListener('close',()=>{if(game){game.modalPause=false;game.selected=null;draw()}});
-function buildTower(x,y,type){let g=game,c=TW[type][4];if(g.money<c||g.towers.some(t=>t.x===x&&t.y===y))return;g.money-=c;g.towers.push({x,y,type,cd:0});$('#modal').close();beep(850,.1);hud();draw()}
-function sellTower(x,y){let g=game,i=g.towers.findIndex(t=>t.x===x&&t.y===y);if(i<0)return;g.money+=Math.floor(TW[g.towers[i].type][4]*.6);g.towers.splice(i,1);$('#modal').close();hud();draw()}
-function step(dt){let g=game;if(!g||g.paused||g.modalPause||g.done)return;dt*=g.speed;g.effects=g.effects.filter(f=>(f.life-=dt)>0);if(g.running&&g.queue.length){g.spawn-=dt;if(g.spawn<=0){let type=g.queue.shift(),e=room.enemies[type];g.enemies.push({type,p:0,hp:e.hp,max:e.hp});g.spawn=.65}}
-for(let t of g.towers)t.cd=Math.max(0,t.cd-dt);
-for(let e of g.enemies){let p=pos(e),slow=g.towers.some(t=>t.type===6&&Math.hypot(t.x-p.x,t.y-p.y)<=TW[6][3]);e.p+=room.enemies[e.type].speed*dt*(slow?.45:1)}
-for(let t of g.towers){if(t.type===6||t.cd>0)continue;let spec=TW[t.type],targets=g.enemies.filter(e=>e.hp>0&&Math.hypot(pos(e).x-t.x,pos(e).y-t.y)<=spec[3]).sort((a,b)=>b.p-a.p);if(!targets.length)continue;let target=targets[0],p=pos(target);t.cd=spec[2];if(t.type===7){for(let e of g.enemies)if(Math.hypot(pos(e).x-p.x,pos(e).y-p.y)<=1.2)e.hp=0;g.effects.push({kind:'boom',x:p.x,y:p.y,life:.35});beep(90,.12)}else{target.hp-=spec[1];g.effects.push({kind:'shot',x:t.x,y:t.y,tx:p.x,ty:p.y,laser:t.type>=3,life:.12});beep(t.type>=3?980:480,.025)}}
-let survivors=[];for(let e of g.enemies){if(e.hp<=0){g.money+=8;g.kills++}else if(e.p>=room.path.length){g.hp-=room.enemies[e.type].leak;beep(140,.12)}else survivors.push(e)}g.enemies=survivors;
-if(g.hp<=0)finish(false);else if(g.running&&!g.queue.length&&!g.enemies.length){g.running=false;g.money+=30;if(g.wave===room.waves.length-1)finish(true);else{$('#next').disabled=false;$('#next').textContent='▶ Iniciar horda '+(g.wave+2);$('#status').textContent='Horda superada. Refuerza tus defensas.';beep(900,.2)}}hud()}
-function finish(win){game.done=true;game.running=false;$('#next').disabled=true;$('#status').textContent=win?'¡Cuartel protegido!':'El cuartel ha caído.';if(win){if(!db.wins.includes(room.id)&&db.rooms.some(r=>r.id===room.id)){db.wins.push(room.id);persist()}}$('#result').innerHTML=`<h2 style="margin-top:20px">${win?'Victoria ✓':'Derrota'}</h2><p>${game.kills} enemigos eliminados.</p><button onclick="startGame(game.route,game.origin)">↻ Reintentar</button>${win&&game.route&&routeIndex<db.route.length-1?'<button class="primary" onclick="playRoute(routeIndex+1)">Siguiente cuarto →</button>':''}${win&&game.route&&routeIndex===db.route.length-1?'<p class="badge">¡Completaste toda la ruta!</p>':''}`;beep(win?1000:100,.4)}
-function draw(){if(!canvas||!ctx||!room||!document.contains(canvas))return;let light=document.body.classList.contains('light');ctx.clearRect(0,0,canvas.width,canvas.height);let S=48;for(let y=0;y<room.h;y++)for(let x=0;x<room.w;x++){ctx.fillStyle=light?((x+y)%2?'#dfe9e9':'#e7efee'):((x+y)%2?'#172a32':'#1a3038');ctx.fillRect(x*S,y*S,S-1,S-1)}
-let path=[...room.path,...(room.hq?[room.hq]:[])];if(path.length){ctx.strokeStyle=light?'#bc9e70':'#89714b';ctx.lineWidth=32;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo((p.x+.5)*S,(p.y+.5)*S):ctx.moveTo((p.x+.5)*S,(p.y+.5)*S));ctx.stroke();ctx.fillStyle='#ffffff55';for(let i=1;i<path.length-1;i++){let p=path[i],a=path[i-1];ctx.save();ctx.translate((p.x+.5)*S,(p.y+.5)*S);ctx.rotate(Math.atan2(p.y-a.y,p.x-a.x));ctx.beginPath();ctx.moveTo(-4,-4);ctx.lineTo(3,0);ctx.lineTo(-4,4);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.restore()}}
-function block(p,color,label){if(!p)return;ctx.fillStyle=color;ctx.fillRect(p.x*S+5,p.y*S+5,38,38);ctx.fillStyle='#fff';ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,(p.x+.5)*S,(p.y+.5)*S)}
-for(let b of room.bases){ctx.strokeStyle='#72bcb1';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(b.x*S+7,b.y*S+7,34,34);ctx.setLineDash([]);ctx.fillStyle='#72bcb1';ctx.font='19px system-ui';ctx.textAlign='center';ctx.fillText('+',(b.x+.5)*S,(b.y+.5)*S)}block(room.path[0],'#a63d50','⚑');block(room.hq,'#287d8c','⌂');
-if(game){for(let t of game.towers){if(eq(t,game.selected)||t.type===6){ctx.beginPath();ctx.arc((t.x+.5)*S,(t.y+.5)*S,TW[t.type][3]*S,0,Math.PI*2);ctx.fillStyle=t.type===6?'#6ee7b712':'#79b8ff20';ctx.fill();ctx.strokeStyle='#6ee7b744';ctx.stroke()}ctx.fillStyle=['#84ccbd','#38bdf8','#2563eb','#f0abfc','#d946ef','#9333ea','#4ade80','#fb923c'][t.type];ctx.beginPath();ctx.arc((t.x+.5)*S,(t.y+.5)*S,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#10202a';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.type===6?'≈':t.type===7?'✹':String(t.type+1),(t.x+.5)*S,(t.y+.5)*S)}for(let e of game.enemies){let p=pos(e),x=(p.x+.5)*S,y=(p.y+.5)*S;ctx.fillStyle=EN[e.type].color;let size=[8,10,13,16][e.type];ctx.beginPath();ctx.arc(x,y,size,0,Math.PI*2);ctx.fill();ctx.fillStyle='#16222b';ctx.font='bold 12px system-ui';ctx.fillText(String(e.type+1),x,y);ctx.fillStyle='#351d27';ctx.fillRect(x-16,y-size-7,32,4);ctx.fillStyle='#6ee7b7';ctx.fillRect(x-16,y-size-7,32*Math.max(0,e.hp/e.max),4)}for(let f of game.effects){ctx.strokeStyle=f.laser?'#f0abfc':'#fde68a';ctx.lineWidth=f.laser?4:2;ctx.beginPath();if(f.kind==='boom'){ctx.fillStyle='#fb923c55';ctx.arc((f.x+.5)*S,(f.y+.5)*S,(1-f.life/.35)*S*1.2,0,Math.PI*2);ctx.fill()}else{ctx.moveTo((f.x+.5)*S,(f.y+.5)*S);ctx.lineTo((f.tx+.5)*S,(f.ty+.5)*S)}ctx.stroke()}}
+const $ = s => document.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ============================================================================
+// CONFIGURACIÓN DE DIFICULTAD (ENTRE MÁS DIFÍCIL, MENOS CRÉDITOS)
+// ============================================================================
+const DIFFICULTIES = {
+  easy:   { id:'easy',   name:'Fácil',   mult:1.4,  badge:'#4ade80', desc:'140% de créditos iniciales y mayor recompensa por baja.' },
+  medium: { id:'medium', name:'Medio',   mult:1.0,  badge:'#38bdf8', desc:'100% de créditos estándar. Balance táctico original.' },
+  hard:   { id:'hard',   name:'Difícil', mult:0.6,  badge:'#f43f5e', desc:'60% de créditos iniciales y recompensas reducidas. Exige precisión.' }
+};
+
+// ============================================================================
+// 20 TORRETAS ESPECIALIZADAS (canAir DEFINE SI PUEDEN ATACAR AVIONES)
+// ============================================================================
+const TW = [
+  { id:0,  name:'Ametralladora Ligera',   type:'ballistic', canAir:true,  dmg:4,   cd:0.45, range:2.6, cost:40,  color:'#94a3b8', sec:'#475569', desc:'Disparo rápido contra exploradores y cazas ligeros. [Tierra y Aire]' },
+  { id:1,  name:'Cañón Antitanque',       type:'ap',        canAir:false, dmg:18,  cd:1.3,  range:3.0, cost:85,  color:'#38bdf8', sec:'#0284c7', desc:'Proyectil perforante terrestre. Destruye Tanques Blindados. [Solo Tierra]' },
+  { id:2,  name:'Lanzallamas Infernal',   type:'fire',      canAir:false, dmg:5,   cd:0.25, range:2.2, cost:95,  color:'#f97316', sec:'#dc2626', desc:'Fuego continuo rasante. Derrite Tanques Glaciar y Enjambres. [Solo Tierra]' },
+  { id:3,  name:'Torreta Criogénica',     type:'ice',       canAir:false, dmg:1,   cd:0.5,  range:2.8, cost:100, color:'#67e8f9', sec:'#0891b2', desc:'Aura glacial terrestre: ralentiza 55% y apaga Tanques Ígneos. [Solo Tierra]', special:'slow' },
+  { id:4,  name:'Bobina Tesla',           type:'electric',  canAir:false, dmg:12,  cd:0.85, range:2.7, cost:120, color:'#facc15', sec:'#ca8a04', desc:'Arco eléctrico terrestre que sobrecarga Tanques Cibernéticos. [Solo Tierra]' },
+  { id:5,  name:'Mortero Ácido',          type:'acid',      canAir:false, dmg:14,  cd:1.4,  range:3.4, cost:130, color:'#84cc16', sec:'#4d7c0f', desc:'Proyectil parabólico terrestre contra Tanques Titanio. [Solo Tierra]' },
+  { id:6,  name:'Batería Antiaérea',      type:'aa',        canAir:true,  dmg:26,  cd:0.65, range:4.3, cost:110, color:'#fb7185', sec:'#be123c', desc:'Misiles guiados tierra-aire. Letal contra Aviones y Drones. [Tierra y Aire]' },
+  { id:7,  name:'Láser de Plasma',        type:'laser',     canAir:true,  dmg:24,  cd:0.9,  range:3.2, cost:165, color:'#e879f9', sec:'#a21caf', desc:'Haz concentrado. Vaporiza Tanques y Aviones Espectrales. [Tierra y Aire]' },
+  { id:8,  name:'Cañón Sónico',           type:'sonic',     canAir:false, dmg:15,  cd:1.0,  range:2.6, cost:140, color:'#2dd4bf', sec:'#0f766e', desc:'Ondas de choque por suelo contra Tanques Subterráneos. [Solo Tierra]' },
+  { id:9,  name:'Torreta Francotirador',  type:'sniper',    canAir:true,  dmg:55,  cd:2.2,  range:5.2, cost:175, color:'#cbd5e1', sec:'#1e293b', desc:'Alcance extremo. Elimina Artillería y Bombarderos. [Tierra y Aire]' },
+  { id:10, name:'Catapulta Sísmica',      type:'earth',     canAir:false, dmg:28,  cd:1.6,  range:2.9, cost:160, color:'#d97706', sec:'#78350f', desc:'Temblor terrestre que aplasta Tanques Coloso. [Solo Tierra]' },
+  { id:11, name:'Pulso PEM',              type:'emp',       canAir:true,  dmg:10,  cd:1.5,  range:3.0, cost:150, color:'#60a5fa', sec:'#1d4ed8', desc:'Onda electromagnética que anula escudos y aviones sigilosos. [Tierra y Aire]' },
+  { id:12, name:'Lanzacohetes Múltiple',  type:'explosive', canAir:false, dmg:22,  cd:1.5,  range:3.5, cost:185, color:'#ef4444', sec:'#7f1d1d', desc:'Explosión terrestre en área (1.35 casillas). [Solo Tierra]', special:'splash' },
+  { id:13, name:'Prisma Solar',           type:'solar',     canAir:true,  dmg:32,  cd:1.1,  range:3.3, cost:210, color:'#fde047', sec:'#eab308', desc:'Rayo UV de largo alcance. Calcina Vampiros y aeronaves. [Tierra y Aire]' },
+  { id:14, name:'Cañón Gravitatorio',     type:'gravity',   canAir:false, dmg:16,  cd:1.2,  range:2.8, cost:220, color:'#a855f7', sec:'#581c87', desc:'Pozo gravitacional terrestre que frena Tanques Leviatán. [Solo Tierra]', special:'slow' },
+  { id:15, name:'Torreta de Magma',       type:'magma',     canAir:false, dmg:35,  cd:1.3,  range:2.7, cost:240, color:'#ea580c', sec:'#9a3412', desc:'Roca fundida terrestre contra Tanques Criomantes. [Solo Tierra]' },
+  { id:16, name:'Cañón de Antimateria',   type:'void',      canAir:true,  dmg:65,  cd:1.8,  range:3.4, cost:310, color:'#818cf8', sec:'#312e81', desc:'Desintegra materia oscura en tierra y cielo. [Tierra y Aire]' },
+  { id:17, name:'Torreta de Nanobots',    type:'nano',      canAir:false, dmg:18,  cd:0.4,  range:2.9, cost:260, color:'#34d399', sec:'#065f46', desc:'Enjambre terrestre que detiene la regeneración enemiga. [Solo Tierra]' },
+  { id:18, name:'Cañón de Riel (Railgun)',type:'rail',      canAir:true,  dmg:90,  cd:2.4,  range:4.8, cost:350, color:'#38bdf8', sec:'#1e3a8a', desc:'Proyectil hipersónico que perfora Fortalezas y Bombarderos. [Tierra y Aire]' },
+  { id:19, name:'Obelisco Entrópico',     type:'omega',     canAir:true,  dmg:120, cd:2.0,  range:3.6, cost:480, color:'#f43f5e', sec:'#4c0519', desc:'Arma definitiva contra Jefes Apocalipsis y Fortalezas Volantes. [Tierra y Aire]' }
+];
+
+// ============================================================================
+// 20 TANQUES TERRESTRES + 4 AVIONES ENEMIGOS (LOS AVIONES NO SE RALENTIZAN CON HIELO)
+// ============================================================================
+const EN = [
+  { id:0,  air:false, name:'Tanque Explorador',     hp:25,  speed:1.55, leak:1,  color:'#94a3b8', turret:'#cbd5e1', weakTo:['ballistic','aa'], immuneTo:[], strict:false, counterName:'Ametralladora Ligera', desc:'Ligero y veloz. Fácil de abatir con fuego rápido.' },
+  { id:1,  air:false, name:'Tanque Blindado',       hp:75,  speed:0.95, leak:2,  color:'#3b82f6', turret:'#1d4ed8', weakTo:['ap','rail'], immuneTo:['ballistic'], strict:false, counterName:'Cañón Antitanque', desc:'Blindaje de acero. Las balas ligeras apenas le rasguñan.' },
+  { id:2,  air:false, name:'Tanque Glaciar',        hp:90,  speed:0.85, leak:3,  color:'#67e8f9', turret:'#cffafe', weakTo:['fire','magma'], immuneTo:['ballistic','ap','ice','laser'], strict:true, counterName:'Lanzallamas Infernal', desc:'Coraza de hielo eterno. ¡Solo FUEGO o MAGMA lo derrite!' },
+  { id:3,  air:false, name:'Tanque Ígneo',          hp:95,  speed:1.05, leak:3,  color:'#f97316', turret:'#fed7aa', weakTo:['ice','gravity'], immuneTo:['fire','magma'], strict:true, counterName:'Torreta Criogénica', desc:'Envuelto en llamas. Inmune al fuego; solo el HIELO lo apaga.' },
+  { id:4,  air:false, name:'Tanque Aerodeslizador', hp:65,  speed:1.45, leak:2,  color:'#fb7185', turret:'#ffe4e6', weakTo:['aa','sniper'], immuneTo:['earth','acid','fire'], strict:true, counterName:'Batería Antiaérea', desc:'Flota sobre el camino esquivando ataques terrestres.' },
+  { id:5,  air:false, name:'Tanque Cibernético',    hp:110, speed:1.00, leak:3,  color:'#facc15', turret:'#fef08a', weakTo:['electric','emp'], immuneTo:['acid'], strict:false, counterName:'Bobina Tesla / PEM', desc:'Circuitos expuestos. Vulnerable a electricidad y pulsos PEM.' },
+  { id:6,  air:false, name:'Tanque de Titanio',     hp:160, speed:0.75, leak:4,  color:'#84cc16', turret:'#d9f99d', weakTo:['acid','magma'], immuneTo:['ballistic','ap'], strict:true, counterName:'Mortero Ácido', desc:'Aleación impenetrable. Necesita ÁCIDO para disolver su casco.' },
+  { id:7,  air:false, name:'Tanque Espectral',      hp:85,  speed:1.25, leak:3,  color:'#e879f9', turret:'#f5d0fe', weakTo:['laser','void'], immuneTo:['ballistic','ap','explosive'], strict:true, counterName:'Láser de Plasma', desc:'Fase etérea: los proyectiles físicos lo atraviesan.' },
+  { id:8,  air:false, name:'Tanque Subterráneo',    hp:120, speed:1.10, leak:3,  color:'#2dd4bf', turret:'#99f6e4', weakTo:['sonic','earth'], immuneTo:['sniper','laser'], strict:true, counterName:'Cañón Sónico', desc:'Avanza semienterrado. Solo ondas SÓNICAS o SÍSMICAS lo alcanzan.' },
+  { id:9,  air:false, name:'Tanque Artillería',     hp:100, speed:0.80, leak:4,  color:'#64748b', turret:'#f8fafc', weakTo:['sniper','rail'], immuneTo:['fire','ice'], strict:false, counterName:'Torreta Francotirador', desc:'Blindaje frontal pesado, vulnerable a disparos de precisión.' },
+  { id:10, air:false, name:'Tanque Coloso',         hp:280, speed:0.55, leak:6,  color:'#d97706', turret:'#fde68a', weakTo:['earth','explosive'], immuneTo:['ballistic'], strict:false, counterName:'Catapulta Sísmica', desc:'Gigante lento de gran tonelaje. Vulnerable a impactos sísmicos.' },
+  { id:11, air:false, name:'Tanque Escudo PEM',     hp:135, speed:1.00, leak:4,  color:'#60a5fa', turret:'#dbeafe', weakTo:['emp','electric'], immuneTo:['laser','plasma','solar'], strict:true, counterName:'Pulso PEM', desc:'Escudo deflector de energía. Un Pulso PEM desactiva su barrera.' },
+  { id:12, air:false, name:'Tanque Enjambre',       hp:70,  speed:1.50, leak:2,  color:'#ef4444', turret:'#fecaca', weakTo:['explosive','fire'], immuneTo:['sniper'], strict:false, counterName:'Lanzacohetes Múltiple', desc:'Múltiples micro-unidades blindadas. Vulnerable a explosiones.' },
+  { id:13, air:false, name:'Tanque Vampiro',        hp:150, speed:1.05, leak:4,  color:'#fde047', turret:'#fef9c3', weakTo:['solar','fire'], immuneTo:['void','acid'], strict:false, counterName:'Prisma Solar', desc:'Absorbe energía oscura. La luz UV del Prisma Solar lo calcina.' },
+  { id:14, air:false, name:'Tanque Leviatán',       hp:340, speed:0.50, leak:8,  color:'#a855f7', turret:'#e9d5ff', weakTo:['gravity','omega'], immuneTo:['ice'], strict:false, counterName:'Cañón Gravitatorio', desc:'Inmune al hielo por su masa. Solo la gravedad extrema lo frena.' },
+  { id:15, air:false, name:'Tanque Criomante Jefe', hp:260, speed:0.65, leak:6,  color:'#06b6d4', turret:'#ffffff', weakTo:['magma','fire'], immuneTo:['ice','ap','ballistic'], strict:true, counterName:'Torreta de Magma', desc:'Genera ventiscas a su alrededor. Requiere Magma fundido.' },
+  { id:16, air:false, name:'Tanque del Vacío',      hp:240, speed:0.90, leak:6,  color:'#4f46e5', turret:'#c7d2fe', weakTo:['void','omega'], immuneTo:['laser','solar','electric'], strict:true, counterName:'Cañón de Antimateria', desc:'Absorbe toda radiación. Solo la Antimateria lo desestabiliza.' },
+  { id:17, air:false, name:'Tanque Regenerativo',   hp:190, speed:0.95, leak:5,  color:'#10b981', turret:'#a7f3d0', weakTo:['nano','acid'], immuneTo:[], strict:false, counterName:'Torreta de Nanobots', desc:'Repara su casco cada segundo. Los Nanobots detienen su curación.', regen:8 },
+  { id:18, air:false, name:'Tanque Fortaleza',      hp:450, speed:0.45, leak:10, color:'#1e3a8a', turret:'#93c5fd', weakTo:['rail','ap'], immuneTo:['ballistic','explosive'], strict:true, counterName:'Cañón de Riel', desc:'Búnker móvil superpesado. Solo un Railgun perfora su frontal.' },
+  { id:19, air:false, name:'Tanque Apocalipsis',    hp:850, speed:0.42, leak:20, color:'#be123c', turret:'#fda4af', weakTo:['omega','void','rail'], immuneTo:['ballistic','ice'], strict:false, counterName:'Obelisco Entrópico', desc:'Jefe final blindado. Requiere todo tu arsenal y el Obelisco.' },
+
+  // 4 Aviones Enemigos (Inmunes al hielo y solo atacables por torretas con canAir: true)
+  { id:20, air:true,  name:'✈ Avión Caza Veloz',    hp:55,  speed:2.00, leak:3,  color:'#f43f5e', turret:'#ffe4e6', weakTo:['aa','ballistic','sniper'], immuneTo:['ice','earth','fire','acid'], strict:true, counterName:'Batería Antiaérea', desc:'Aeronave supersónica inmune al hielo. Solo torretas antiaéreas o de largo alcance la alcanzan.' },
+  { id:21, air:true,  name:'✈ Bombardero Pesado',   hp:165, speed:1.25, leak:6,  color:'#fb923c', turret:'#ffedd5', weakTo:['aa','rail','sniper'], immuneTo:['ice','earth','fire','sonic'], strict:true, counterName:'Batería Antiaérea / Railgun', desc:'Avión blindado inmune al hielo. Ignora torretas exclusivamente terrestres.' },
+  { id:22, air:true,  name:'✈ Avión Sigiloso',      hp:110, speed:1.65, leak:5,  color:'#c084fc', turret:'#f3e8ff', weakTo:['laser','aa','emp'], immuneTo:['ice','ballistic','earth','explosive'], strict:true, counterName:'Láser de Plasma / Antiaérea', desc:'Aeronave furtiva inmune al hielo, vulnerable a láser, PEM y misiles antiaéreos.' },
+  { id:23, air:true,  name:'✈ Fortaleza Volante',   hp:390, speed:0.95, leak:12, color:'#38bdf8', turret:'#e0f2fe', weakTo:['aa','omega','rail'], immuneTo:['ice','earth','fire','acid','sonic'], strict:true, counterName:'Batería Antiaérea / Obelisco', desc:'Crucero aéreo gigante inmune al hielo. Requiere fuego antiaéreo concentrado.' }
+];
+
+let db;
+try { db = JSON.parse(localStorage.getItem('defensa-entropica-v5')); } catch {}
+if (!db || !Array.isArray(db.rooms) || !Array.isArray(db.route)) db = { rooms: [], route: [], wins: [] };
+db.wins ??= [];
+
+let room, tool = 'path', eraseFilter = 'all', screen = 'home', game = null, canvas, ctx, routeIndex = -1, soundOn = true, audio, dirty = false, showLabels = true;
+let isDragging = false, lastDragCell = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function persist() {
+  try { localStorage.setItem('defensa-entropica-v5', JSON.stringify(db)); return true; }
+  catch { toast('No se pudo guardar en este navegador.'); return false; }
 }
-let last=0;function loop(t){let dt=Math.min((t-last)/1000,.05);last=t;if(game){step(dt);draw()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.done){game.paused=true;if($('#pause'))$('#pause').textContent='▶ Continuar'}});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});home();
-</script></body></html>
+function toast(s) {
+  $('#toast').textContent = s;
+  $('#toast').classList.remove('hidden');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => $('#toast').classList.add('hidden'), 3800);
+}
+function beep(f = 440, d = .06) {
+  if (!soundOn) return;
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    let o = audio.createOscillator(), g = audio.createGain();
+    o.connect(g); g.connect(audio.destination);
+    o.frequency.value = f;
+    g.gain.setValueAtTime(.03, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d);
+    o.start(); o.stop(audio.currentTime + d);
+  } catch {}
+}
+function toggleLabels() {
+  showLabels = !showLabels;
+  $('#labelsBtn').textContent = '🏷 Nombres: ' + (showLabels ? 'sí' : 'no');
+  draw();
+}
+function applyTheme(light) {
+  document.body.classList.toggle('light', light);
+  $('#theme').textContent = light ? '☾ Nocturno' : '☀ Claro';
+  try { localStorage.setItem('defensa-theme', light ? 'light' : 'dark'); } catch {}
+  draw();
+}
+$('#theme').onclick = () => applyTheme(!document.body.classList.contains('light'));
+$('#sound').onclick = () => { soundOn = !soundOn; $('#sound').textContent = '♫ Sonido: ' + (soundOn ? 'sí' : 'no'); beep(); };
+try { applyTheme(localStorage.getItem('defensa-theme') === 'light'); } catch {}
+
+// Normaliza cuartos viejos (spawn único) al formato de múltiples cuarteles enemigos (spawns: [])
+function normalizeRoom(r) {
+  if (!r) return fresh();
+  if (!Array.isArray(r.spawns)) {
+    r.spawns = r.spawn ? [{ x: r.spawn.x, y: r.spawn.y }] : [];
+  }
+  r.path ??= [];
+  r.airPath ??= [];
+  return r;
+}
+
+function fresh() {
+  return {
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    name: 'Sector Tierra y Aire',
+    w: 16, h: 12,
+    spawns: [],
+    path: [],
+    hq: null,
+    airPath: [],
+    hp: 100, money: 550,
+    allowed: TW.map((_, i) => i),
+    waves: [
+      [{ type: 0, count: 6 }, { type: 1, count: 4 }],
+      [{ type: 2, count: 5 }, { type: 3, count: 5 }],
+      [{ type: 4, count: 5 }, { type: 5, count: 5 }, { type: 6, count: 4 }],
+      [{ type: 7, count: 5 }, { type: 8, count: 5 }, { type: 10, count: 3 }],
+      [{ type: 15, count: 3 }, { type: 18, count: 2 }, { type: 19, count: 1 }]
+    ]
+  };
+}
+
+function nav(s) {
+  if (screen === 'editor' && dirty && !confirm('Hay cambios sin guardar. ¿Salir del editor?')) return;
+  game = null; screen = s; dirty = false;
+  if (s === 'home') home(); else list(s);
+}
+
+function home() {
+  screen = 'home';
+  $('#app').innerHTML = `
+  <section class="hero">
+    <div class="eyebrow">20 TANQUES · 4 AVIONES · 20 TORRETAS MEJORABLES</div>
+    <h2>Defensa total.<br>Tierra y cielo.</h2>
+    <p>Diseña múltiples caminos convergentes hacia tu cuartel, elige tu nivel de dificultad y defiende el sector contra tanques blindados y escuadrones aéreos.</p>
+    <div class="cards">
+      <button onclick="newRoom()">＋ Crear mapa<small>Traza caminos múltiples deslizando el cursor y rutas aéreas</small></button>
+      <button onclick="nav('route')">⚑ Campaña y ruta<small>Ordena tus cuartos y juega la campaña</small></button>
+      <button onclick="nav('saved')">▦ Cuartos guardados<small>Continúa editando tus diseños</small></button>
+    </div>
+  </section>
+  <section class="panel" style="margin-top:18px">
+    <h3>Despliegue rápido</h3>
+    <p>Prueba el mapa de demostración con <b>dos caminos convergentes</b> de tanques terrestres y <b>aviones enemigos desde la Horda 1</b>.</p>
+    <div class="row">
+      <button class="primary" onclick="demo()">▶ Jugar mapa de demostración</button>
+      <button onclick="demoEditor()">⚙ Editar mapa de demostración</button>
+      <button onclick="openCodex()">📖 Ver los 20 Tanques, Aviones y Torretas</button>
+      <button onclick="exportAll()">↓ Exportar respaldo</button>
+      <button onclick="document.getElementById('import').click()">↑ Importar respaldo</button>
+      <input class="hidden" id="import" type="file" accept=".json,application/json" onchange="importAll(this)">
+    </div>
+  </section>`;
+}
+
+function buildDemoRoom() {
+  let r = fresh();
+  r.name = 'Frente Convergente Tierra y Aire';
+  r.money = 800;
+  // Dos frentes de invasión terrestres que convergen en Tu Cuartel (14, 6)
+  r.spawns = [
+    { x: 1, y: 2 },
+    { x: 1, y: 9 }
+  ];
+  let pathSet = [
+    // Camino Norte
+    ...Array.from({ length: 7 }, (_, i) => ({ x: i + 2, y: 2 })),
+    { x: 8, y: 3 }, { x: 8, y: 4 }, { x: 8, y: 5 }, { x: 8, y: 6 },
+    // Camino Sur
+    ...Array.from({ length: 7 }, (_, i) => ({ x: i + 2, y: 9 })),
+    { x: 8, y: 8 }, { x: 8, y: 7 },
+    // Tramo común hacia Tu Cuartel
+    { x: 9, y: 6 }, { x: 10, y: 6 }, { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 }
+  ];
+  r.path = pathSet;
+  r.hq = { x: 14, y: 6 };
+  r.airPath = [
+    { x: 3, y: 0 },
+    { x: 11, y: 3 },
+    { x: 4, y: 7 },
+    { x: 15, y: 10 }
+  ];
+  r.waves = [
+    [{ type: 0, count: 6 }, { type: 20, count: 3 }],
+    [{ type: 2, count: 6 }, { type: 21, count: 3 }],
+    [{ type: 3, count: 6 }, { type: 5, count: 5 }, { type: 22, count: 3 }],
+    [{ type: 6, count: 5 }, { type: 7, count: 5 }, { type: 23, count: 2 }],
+    [{ type: 10, count: 4 }, { type: 14, count: 3 }, { type: 23, count: 2 }, { type: 19, count: 1 }]
+  ];
+  return r;
+}
+function demo() { room = buildDemoRoom(); promptDifficulty(false, 'home'); }
+function demoEditor() { room = buildDemoRoom(); editor(); }
+function newRoom() { room = fresh(); dirty = false; editor(); }
+
+function openCodex() {
+  showModal(`
+    <h2>📖 Enciclopedia Táctica: 20 Tanques, 4 Aviones y 20 Torretas</h2>
+    <p class="hint">Usa el <b>Counter</b> adecuado para infligir daño crítico (x2.5). Los <b>Aviones</b> son inmunes al hielo y solo pueden ser atacados por torretas marcadas con <b>✈ Tierra y Aire</b>.</p>
+    <h3>🛡 20 Tanques y 4 Aviones Enemigos</h3>
+    <div class="codex-grid" style="margin-bottom:18px">
+      ${EN.map((e, i) => `
+        <div class="codex-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="color:${e.color}">${i + 1}. ${e.name}</strong>
+            <span class="tag">♥ ${e.hp} | Vel ${e.speed}</span>
+          </div>
+          <p style="margin:5px 0;font-size:12px">${e.desc}</p>
+          <div style="font-size:12px;color:var(--accent)"><b>✔ Counter:</b> ${e.counterName}</div>
+        </div>
+      `).join('')}
+    </div>
+    <h3>🗼 Las 20 Torretas (Mejorables hasta Nv. 4)</h3>
+    <div class="codex-grid">
+      ${TW.map((t, i) => `
+        <div class="codex-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong style="color:${t.color}">${i + 1}. ${t.name}</strong>
+            <span class="tag" style="color:${t.canAir ? '#38bdf8' : '#fbbf24'}">${t.canAir ? '✈ Tierra y Aire' : '⛰ Solo Tierra'}</span>
+          </div>
+          <p style="margin:5px 0;font-size:12px">${t.desc}</p>
+          <div style="font-size:11.5px;color:var(--muted)">Costo: ${t.cost} ¤ · Daño: ${t.dmg} · Cadencia: ${t.cd}s · Rango: ${t.range}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="row" style="margin-top:16px"><button class="primary" onclick="document.getElementById('modal').close()">Entendido</button></div>
+  `);
+}
+
+// ============================================================================
+// UTILIDADES DE RUTAS MÚLTIPLES (BFS DESDE CADA CUARTEL ENEMIGO A TU CUARTEL)
+// ============================================================================
+const eq = (a, b) => a && b && a.x === b.x && a.y === b.y;
+const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+const isBorder = (p, w, h) => p.x === 0 || p.y === 0 || p.x === w - 1 || p.y === h - 1;
+
+function hasAirEnemies(r) {
+  return r.waves.some(w => w.some(g => EN[g.type] && EN[g.type].air));
+}
+
+function isAirPathComplete(r) {
+  return r.airPath && r.airPath.length >= 3 && isBorder(r.airPath[0], r.w, r.h) && isBorder(r.airPath.at(-1), r.w, r.h);
+}
+
+// Calcula todas las rutas terrestres convergentes (una por cada Cuartel Enemigo conectado al Cuartel Principal)
+function getAllGroundRoutes(r) {
+  normalizeRoom(r);
+  if (!r.spawns || r.spawns.length === 0 || !r.hq || !r.path || r.path.length === 0) return null;
+
+  const key = p => `${p.x},${p.y}`;
+  const walkable = new Set(r.path.map(key));
+  walkable.add(key(r.hq));
+  r.spawns.forEach(s => walkable.add(key(s)));
+
+  let routes = [];
+  for (let sp of r.spawns) {
+    let queue = [[sp]];
+    let visited = new Set([key(sp)]);
+    let foundPath = null;
+
+    while (queue.length > 0) {
+      let currentPath = queue.shift();
+      let curr = currentPath[currentPath.length - 1];
+      if (eq(curr, r.hq)) {
+        foundPath = currentPath;
+        break;
+      }
+      const dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+      for (let d of dirs) {
+        let nx = curr.x + d.x, ny = curr.y + d.y;
+        let nk = `${nx},${ny}`;
+        // Permite caminar por casillas de camino o llegar al HQ (evita atravesar otro spawn intermedio si no es necesario)
+        let isOtherSpawn = r.spawns.some(os => !eq(os, sp) && os.x === nx && os.y === ny);
+        if (walkable.has(nk) && !visited.has(nk) && !isOtherSpawn) {
+          visited.add(nk);
+          queue.push([...currentPath, { x: nx, y: ny }]);
+        }
+      }
+    }
+    if (!foundPath || foundPath.length < 3) return null; // Requiere al menos 1 casilla de camino entre spawn y HQ
+    routes.push(foundPath);
+  }
+  return routes;
+}
+
+function valid(r) {
+  normalizeRoom(r);
+  if (!r.spawns || r.spawns.length === 0) return 'Coloca al menos un Cuartel Enemigo en el mapa.';
+  if (!r.hq) return 'Coloca Tu Cuartel en el mapa.';
+  if (!r.path || r.path.length === 0) return 'Traza al menos un camino entre los cuarteles.';
+  let routes = getAllGroundRoutes(r);
+  if (!routes) return 'Todos los Cuarteles Enemigos deben estar conectados a Tu Cuartel mediante casillas de Camino.';
+  if (!r.allowed.length) return 'Activa al menos una torreta disponible.';
+  if (hasAirEnemies(r) && !isAirPathComplete(r)) {
+    return 'Hay aviones en las hordas: debes trazar una Ruta Aérea completa (Margen → Centro → Margen).';
+  }
+  return '';
+}
+
+// ============================================================================
+// EDITOR DE MAPAS (ARRASTRE CONTINUO PARA CAMINO Y BORRADO SELECTIVO)
+// ============================================================================
+function editor() {
+  normalizeRoom(room);
+  game = null; screen = 'editor';
+  let needAir = hasAirEnemies(room);
+  let airDone = isAirPathComplete(room);
+
+  $('#app').innerHTML = `
+  <div class="row" style="margin-bottom:14px">
+    <button onclick="nav('home')">← Inicio</button>
+    <input aria-label="Nombre del cuarto" id="name" style="flex:1;min-width:140px" maxlength="60" value="${esc(room.name)}" oninput="room.name=this.value;dirty=true">
+    <button onclick="saveRoom()">💾 Guardar</button>
+    <button class="primary" onclick="promptDifficulty(false,'editor')">▶ Probar mapa</button>
+  </div>
+  <div class="layout">
+    <section class="panel">
+      ${needAir && !airDone ? `<div class="alert-box">✈️ <b>Aviones listos para desplegar:</b> Usa la herramienta <b>✈ Ruta Aérea</b> y haz clic en: <b>1)</b> Un cuadro del borde azul exterior, <b>2)</b> Uno o más cuadros del centro, <b>3)</b> Otro cuadro del borde azul exterior.</div>` : ''}
+      <div class="tools">
+        ${[
+          ['spawn', '⚑ Cuartel Enemigo'],
+          ['path', '━ Camino (Deslizar)'],
+          ['hq', '⌂ Mi Cuartel'],
+          ['air', '✈ Ruta Aérea'],
+          ['erase', '⌫ Borrar (Deslizar)'],
+          ['inspect', '⚙ Hordas / Vida']
+        ].map(([id, n]) => `<button data-tool="${id}" onclick="setTool('${id}')">${n}</button>`).join('')}
+      </div>
+      ${tool === 'erase' ? `
+        <div class="subtools">
+          <span class="hint" style="font-weight:700;color:var(--accent)">Borrar elemento:</span>
+          ${[
+            ['all', 'Todo'],
+            ['path', '━ Camino'],
+            ['hq', '⌂ Mi Cuartel'],
+            ['spawn', '⚑ Cuartel Enemigo'],
+            ['air', '✈ Ruta Aérea']
+          ].map(([fid, fname]) => `<button class="${eraseFilter === fid ? 'active' : ''}" onclick="setEraseFilter('${fid}')">${fname}</button>`).join('')}
+        </div>
+      ` : ''}
+      <div class="boardwrap"><canvas id="board" aria-label="Tablero del editor"></canvas></div>
+      <p id="help" class="hint"></p>
+      <div class="row">
+        <button class="primary" onclick="configWaves()">⚙ Configurar Hordas (Tanques y Aviones)</button>
+        <button onclick="room.airPath=[];dirty=true;editor()">🗑 Limpiar ruta aérea</button>
+        <button onclick="room.path=[];dirty=true;draw()">🗑 Limpiar caminos</button>
+      </div>
+    </section>
+    <aside>
+      <section class="panel">
+        <h3>Reglas del cuarto</h3>
+        <p class="hint" style="color:var(--accent)">✔ Puedes crear <b>varios caminos</b> y varios Cuarteles Enemigos conectados al mismo Cuartel Principal.</p>
+        <div class="two">
+          <label class="field">Columnas<select onchange="resizeRoom(+this.value,room.h)">${[12,16,20,24].map(n=>`<option ${n===room.w?'selected':''}>${n}</option>`).join('')}</select></label>
+          <label class="field">Filas<select onchange="resizeRoom(room.w,+this.value)">${[10,12,16,20].map(n=>`<option ${n===room.h?'selected':''}>${n}</option>`).join('')}</select></label>
+        </div>
+        <div class="two">
+          <label class="field">Vida cuartel<input type="number" min="1" max="10000" value="${room.hp}" onchange="room.hp=bounded(this.value,1,10000,100);dirty=true"></label>
+          <label class="field">Créditos base<input type="number" min="0" max="100000" value="${room.money}" onchange="room.money=bounded(this.value,0,100000,550);dirty=true"></label>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h3 style="margin:0">20 Torretas</h3>
+          <button style="min-height:28px;padding:4px 8px;font-size:12px" onclick="room.allowed=TW.map((_,i)=>i);dirty=true;editor()">Todas</button>
+        </div>
+        <div class="scroll-box">
+          ${TW.map((t,i)=>`<label class="row hint" style="margin:5px 0"><input style="width:auto" type="checkbox" ${room.allowed.includes(i)?'checked':''} onchange="toggleTower(${i},this.checked)"><span style="color:${t.color};font-weight:700">${t.name}</span> <span style="font-size:10.5px;color:${t.canAir?'#38bdf8':'#fbbf24'}">[${t.canAir?'Aire/Tierra':'Tierra'}]</span></label>`).join('')}
+        </div>
+      </section>
+    </aside>
+  </div>`;
+  setupCanvas();
+  setTool(tool);
+}
+
+function setEraseFilter(f) {
+  eraseFilter = f;
+  editor();
+}
+
+function bounded(v, min, max, f) { v = Number(v); return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : f; }
+function toggleTower(i, on) { room.allowed = on ? [...new Set([...room.allowed, i])] : room.allowed.filter(x => x !== i); dirty = true; }
+function setTool(t) {
+  let prev = tool;
+  tool = t;
+  if ((t === 'erase' && prev !== 'erase') || (t !== 'erase' && prev === 'erase')) {
+    editor();
+    return;
+  }
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  if ($('#help')) $('#help').textContent = {
+    spawn: 'Haz clic en casillas libres para colocar uno o varios Cuarteles Enemigos.',
+    path: 'Mantén presionado el clic (o desliza el dedo) y mueve el cursor para trazar caminos múltiples hacia Tu Cuartel.',
+    hq: 'Haz clic en una casilla libre para colocar o mover Tu Cuartel (destino de todos los caminos).',
+    air: 'Ruta Aérea: 1) Clic en un cuadro del margen azul. 2) Clic en cuadros interiores. 3) Clic en otro cuadro del margen.',
+    erase: 'Selecciona arriba qué elemento borrar (Camino, Mi Cuartel, Cuartel Enemigo o Todo) y desliza el cursor presionando el clic.',
+    inspect: 'Haz clic en un Cuartel Enemigo para configurar hordas, o en Tu Cuartel para cambiar su vida.'
+  }[t];
+  draw();
+}
+
+function isGroundOccupied(p) {
+  normalizeRoom(room);
+  return room.spawns.some(s => eq(p, s)) || eq(p, room.hq) || room.path.some(q => eq(p, q));
+}
+
+function getCanvasCoords(e) {
+  let r = canvas.getBoundingClientRect();
+  let clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+  let clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+  let clickX = (clientX - r.left) / r.width * room.w;
+  let clickY = (clientY - r.top) / r.height * room.h;
+  let p = { x: Math.floor(clickX), y: Math.floor(clickY) };
+  return { p, clickX, clickY };
+}
+
+function setupCanvas() {
+  canvas = $('#board');
+  ctx = canvas.getContext('2d');
+  canvas.width = room.w * 56;
+  canvas.height = room.h * 56;
+  isDragging = false;
+  lastDragCell = null;
+
+  canvas.onpointerdown = e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    let { p, clickX, clickY } = getCanvasCoords(e);
+    if (p.x < 0 || p.y < 0 || p.x >= room.w || p.y >= room.h) return;
+
+    if (game) {
+      beep(320, .025);
+      handleGameClick(p, clickX, clickY);
+      return;
+    }
+
+    isDragging = true;
+    lastDragCell = p;
+    if (canvas.setPointerCapture && e.pointerId !== undefined) {
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    }
+    beep(320, .02);
+    editCell(p, true);
+  };
+
+  canvas.onpointermove = e => {
+    if (!isDragging || game) return;
+    if (tool !== 'path' && tool !== 'erase') return;
+    let { p } = getCanvasCoords(e);
+    if (p.x < 0 || p.y < 0 || p.x >= room.w || p.y >= room.h) return;
+    if (!lastDragCell || !eq(p, lastDragCell)) {
+      lastDragCell = p;
+      editCell(p, false);
+    }
+  };
+
+  const stopDrag = e => {
+    if (isDragging) {
+      isDragging = false;
+      lastDragCell = null;
+      if (canvas.releasePointerCapture && e.pointerId !== undefined) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch {}
+      }
+    }
+  };
+  canvas.onpointerup = stopDrag;
+  canvas.onpointercancel = stopDrag;
+
+  draw();
+}
+
+function editCell(p, isInitialClick) {
+  normalizeRoom(room);
+
+  if (tool === 'inspect') {
+    if (!isInitialClick) return;
+    if (room.spawns.some(s => eq(p, s))) { configWaves(); return; }
+    if (eq(p, room.hq)) {
+      let v = prompt('Vida de tu cuartel:', room.hp);
+      if (v !== null) { room.hp = bounded(v, 1, 10000, 100); dirty = true; editor(); }
+    }
+    return;
+  }
+
+  // Herramienta BORRAR con filtro selectivo y deslizamiento del cursor
+  if (tool === 'erase') {
+    let changed = false;
+    if ((eraseFilter === 'all' || eraseFilter === 'spawn') && room.spawns.some(s => eq(p, s))) {
+      room.spawns = room.spawns.filter(s => !eq(p, s));
+      changed = true;
+    }
+    if ((eraseFilter === 'all' || eraseFilter === 'hq') && eq(p, room.hq)) {
+      room.hq = null;
+      changed = true;
+    }
+    if (eraseFilter === 'all' || eraseFilter === 'path') {
+      let pi = room.path.findIndex(q => eq(p, q));
+      if (pi >= 0) {
+        room.path.splice(pi, 1);
+        changed = true;
+      }
+    }
+    if (eraseFilter === 'all' || eraseFilter === 'air') {
+      let ai = room.airPath.findIndex(q => eq(p, q));
+      if (ai >= 0) {
+        room.airPath.splice(ai, 1);
+        changed = true;
+      }
+    }
+    if (changed) {
+      dirty = true;
+      draw();
+    }
+    return;
+  }
+
+  // Colocar múltiples Cuarteles Enemigos
+  if (tool === 'spawn') {
+    if (!isInitialClick) return;
+    if (eq(p, room.hq) || room.path.some(q => eq(p, q)) || room.spawns.some(s => eq(p, s))) {
+      return toast('Esa casilla ya está ocupada.');
+    }
+    room.spawns.push(p);
+    dirty = true; draw();
+    return;
+  }
+
+  // Colocar Mi Cuartel (destino único al que se conectan los caminos)
+  if (tool === 'hq') {
+    if (!isInitialClick) return;
+    if (room.spawns.some(s => eq(p, s)) || room.path.some(q => eq(p, q))) {
+      return toast('Esa casilla tiene un camino o un cuartel enemigo.');
+    }
+    room.hq = p;
+    dirty = true; draw();
+    return;
+  }
+
+  // Crear Camino dejando presionado el clic y deslizando el cursor
+  if (tool === 'path') {
+    if (room.spawns.some(s => eq(p, s)) || eq(p, room.hq)) return;
+    let exists = room.path.some(q => eq(p, q));
+    if (!exists) {
+      room.path.push(p);
+      dirty = true;
+      draw();
+    }
+    return;
+  }
+
+  if (tool === 'air') {
+    if (!isInitialClick) return;
+    let border = isBorder(p, room.w, room.h);
+    let len = room.airPath.length;
+
+    if (isAirPathComplete(room)) {
+      if (border) {
+        room.airPath = [p];
+        toast('Nueva ruta aérea iniciada en el margen. Ahora selecciona puntos en medio del mapa.');
+      } else {
+        room.airPath.splice(len - 1, 0, p);
+        toast('Punto intermedio añadido a la curva aérea.');
+      }
+      dirty = true; editor(); return;
+    }
+
+    if (len === 0) {
+      if (!border) return toast('1er paso: Haz clic en un cuadro del MARGEN (borde exterior) para iniciar la ruta aérea.');
+      room.airPath.push(p);
+      toast('Inicio aéreo fijado. Ahora selecciona uno o más cuadros en medio del mapa.');
+    } else if (len === 1) {
+      if (border) return toast('2do paso: Selecciona al menos un cuadro en el INTERIOR del mapa antes de cerrar en el margen.');
+      room.airPath.push(p);
+      toast('Punto interior añadido. Puedes poner más puntos en medio o tocar un cuadro del margen para cerrar.');
+    } else {
+      if (eq(p, room.airPath.at(-1))) return;
+      room.airPath.push(p);
+      if (border) {
+        toast('¡Ruta aérea completada con éxito!');
+      } else {
+        toast('Punto interior añadido. Toca otro cuadro interior o un cuadro del margen para finalizar.');
+      }
+    }
+    dirty = true; editor();
+  }
+}
+
+function resizeRoom(w, h) {
+  normalizeRoom(room);
+  room.w = w; room.h = h;
+  room.spawns = room.spawns.filter(s => s.x < w && s.y < h);
+  if (room.hq && (room.hq.x >= w || room.hq.y >= h)) room.hq = null;
+  room.path = room.path.filter(p => p.x < w && p.y < h);
+  room.airPath = room.airPath.filter(p => p.x < w && p.y < h);
+  dirty = true; editor();
+}
+
+function saveRoom() {
+  normalizeRoom(room);
+  room.name = room.name.trim() || 'Cuarto sin nombre';
+  let i = db.rooms.findIndex(r => r.id === room.id);
+  if (i < 0) db.rooms.push(clone(room)); else db.rooms[i] = clone(room);
+  if (persist()) { dirty = false; toast('Cuarto guardado correctamente.'); }
+}
+
+function showModal(html) { $('#modal').innerHTML = html; $('#modal').showModal(); }
+function showOrUpdate(h) { $('#modal').innerHTML = h; if (!$('#modal').open) $('#modal').showModal(); }
+
+function configWaves() { window.waveDraft = clone(room); renderWaves(); }
+function renderWaves() {
+  let d = window.waveDraft;
+  showOrUpdate(`
+    <h2>⚙ Cuartel Enemigo: Configurar Hordas (Tanques y Aviones)</h2>
+    <p class="hint">Puedes mezclar <b>Tanques Terrestres</b> y <b>Aviones Enemigos (✈)</b> en cualquier horda. Si tienes varios Cuarteles Enemigos, las tropas se repartirán entre todos los caminos.</p>
+    <div class="row" style="margin-bottom:10px">
+      <label class="field" style="margin:0;flex:1">Número de hordas (1 a 15)<input type="number" min="1" max="15" value="${d.waves.length}" onchange="changeWaves(this.value)"></label>
+    </div>
+    ${d.waves.map((w, i) => `
+      <div class="wave">
+        <b>Horda ${i + 1}</b>
+        ${w.map((g, j) => `
+          <div class="group">
+            <select onchange="waveDraft.waves[${i}][${j}].type=+this.value">
+              <optgroup label="✈️ Aviones Enemigos (Inmunes al hielo · Ruta Aérea)">
+                ${EN.filter(e => e.air).map(e => `<option value="${e.id}" ${g.type === e.id ? 'selected' : ''}>${e.name} (Counter: ${e.counterName})</option>`).join('')}
+              </optgroup>
+              <optgroup label="🛡️ Tanques Terrestres (20 tipos)">
+                ${EN.filter(e => !e.air).map(e => `<option value="${e.id}" ${g.type === e.id ? 'selected' : ''}>${e.id + 1}. ${e.name} (Counter: ${e.counterName})</option>`).join('')}
+              </optgroup>
+            </select>
+            <input type="number" min="1" max="25" value="${g.count}" onchange="waveDraft.waves[${i}][${j}].count=Math.round(bounded(this.value,1,25,4))">
+            <button onclick="if(waveDraft.waves[${i}].length>1){waveDraft.waves[${i}].splice(${j},1);renderWaves()}">×</button>
+          </div>
+        `).join('')}
+        <div class="row">
+          <button onclick="if(waveDraft.waves[${i}].length<8){waveDraft.waves[${i}].push({type:0,count:4});renderWaves()}">＋ Tanques</button>
+          <button style="border-color:#38bdf8;color:#38bdf8" onclick="if(waveDraft.waves[${i}].length<8){waveDraft.waves[${i}].push({type:20,count:3});renderWaves()}">＋ Aviones ✈</button>
+        </div>
+      </div>
+    `).join('')}
+    <div class="row">
+      <button class="primary" onclick="applyWaves()">Aplicar hordas</button>
+      <button onclick="document.getElementById('modal').close()">Cancelar</button>
+    </div>
+  `);
+}
+function applyWaves() {
+  room.waves = waveDraft.waves;
+  dirty = true;
+  document.getElementById('modal').close();
+  if (hasAirEnemies(room) && !isAirPathComplete(room)) {
+    tool = 'air';
+    toast('Has añadido aviones. Traza ahora la Ruta Aérea (Margen → Centro → Margen).');
+  }
+  editor();
+}
+function changeWaves(n) {
+  n = Math.round(bounded(n, 1, 15, 3));
+  let d = waveDraft;
+  while (d.waves.length < n) d.waves.push([{ type: d.waves.length % 24, count: 4 }]);
+  d.waves.length = n;
+  renderWaves();
+}
+
+function list(s) {
+  let route = s === 'route';
+  $('#app').innerHTML = `
+  <div class="row"><button onclick="nav('home')">← Inicio</button><h2>${route ? 'Campaña · Ruta de defensa' : 'Cuartos guardados'}</h2></div>
+  <section class="panel">
+    ${route ? `<div class="row"><select id="addRoom" style="flex:1">${db.rooms.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select><button onclick="addRoute()">＋ Añadir</button><button class="primary" ${db.route.length ? '' : 'disabled'} onclick="playRoute(0)">▶ Jugar campaña</button></div>` : ''}
+    <div>${(route ? db.route.map(id => db.rooms.find(r => r.id === id)).filter(Boolean) : db.rooms).map((r, i) => `
+      <div class="room">
+        <strong>${route ? i + 1 + '. ' : ''}${esc(r.name)} ${db.wins.includes(r.id) ? '✓' : ''}</strong>
+        <span class="hint">${r.waves.length} hordas · ${r.hp} ♥</span>
+        ${route ? `<button onclick="moveRoute(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button><button onclick="moveRoute(${i},1)" ${i === db.route.length - 1 ? 'disabled' : ''}>↓</button><button onclick="db.route.splice(${i},1);persist();list('route')">Quitar</button>` : `<button onclick="editSaved('${r.id}')">Editar</button><button onclick="playSaved('${r.id}')">Jugar</button><button onclick="deleteRoom('${r.id}')">Eliminar</button>`}
+      </div>
+    `).join('') || '<p>Aún no hay cuartos guardados.</p>'}</div>
+  </section>`;
+}
+function editSaved(id) { room = normalizeRoom(clone(db.rooms.find(r => r.id === id))); dirty = false; editor(); }
+function playSaved(id) { room = normalizeRoom(clone(db.rooms.find(r => r.id === id))); promptDifficulty(false, 'saved'); }
+function deleteRoom(id) { if (!confirm('¿Eliminar este cuarto?')) return; db.rooms = db.rooms.filter(r => r.id !== id); db.route = db.route.filter(x => x !== id); persist(); list('saved'); }
+function addRoute() { let id = $('#addRoom').value; if (id) { db.route.push(id); persist(); list('route'); } }
+function moveRoute(i, d) { let j = i + d; if (j >= 0 && j < db.route.length) { [db.route[i], db.route[j]] = [db.route[j], db.route[i]]; persist(); list('route'); } }
+function playRoute(i, diffId) {
+  routeIndex = i;
+  let r = db.rooms.find(r => r.id === db.route[i]);
+  if (!r) return toast('Ruta vacía.');
+  room = normalizeRoom(clone(r));
+  if (diffId) startGame(true, 'route', diffId);
+  else promptDifficulty(true, 'route');
+}
+function exportAll() { let url = URL.createObjectURL(new Blob([JSON.stringify({ format: 'defensa-entropica', version: 5, ...db }, null, 2)], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = 'defensa-entropica-tierra-aire.json'; a.click(); }
+async function importAll(input) {
+  try {
+    let data = JSON.parse(await input.files[0].text());
+    if (!Array.isArray(data.rooms)) throw Error();
+    db = { rooms: data.rooms.map(normalizeRoom), route: data.route || [], wins: data.wins || [] };
+    persist(); home(); toast('Respaldo cargado.');
+  } catch { toast('Archivo inválido.'); }
+  input.value = '';
+}
+
+// ============================================================================
+// SELECTOR DE DIFICULTAD (FÁCIL, MEDIO, DIFÍCIL)
+// ============================================================================
+function promptDifficulty(route, origin) {
+  let error = valid(room);
+  if (error) return toast(error);
+
+  showModal(`
+    <h2>⚔ Selecciona la Dificultad del Combate</h2>
+    <p class="hint">Entre mayor sea la dificultad, <b>menos créditos</b> recibirás al iniciar y al destruir enemigos.</p>
+    <div class="diff-cards">
+      ${Object.values(DIFFICULTIES).map(d => {
+        let startMoney = Math.round(room.money * d.mult);
+        return `
+        <button onclick="document.getElementById('modal').close();startGame(${route},'${origin}','${d.id}')">
+          <strong style="color:${d.badge};font-size:18px">${d.name}</strong>
+          <div style="margin:6px 0;font-weight:700;color:var(--accent)">¤ ${startMoney} iniciales</div>
+          <small>${d.desc}</small>
+        </button>`;
+      }).join('')}
+    </div>
+    <button onclick="document.getElementById('modal').close()">Cancelar</button>
+  `);
+}
+
+// ============================================================================
+// GENERACIÓN DE TRAYECTORIA AÉREA REDONDEADA (SPLINE CATMULL-ROM)
+// ============================================================================
+function buildSmoothAirSpline(points) {
+  if (!points || points.length < 2) return null;
+  let pts = points.map(p => ({ x: Number(p.x), y: Number(p.y) }));
+  let spline = [];
+  let stepsPerSegment = 25;
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    let cp0 = pts[Math.max(0, i - 1)];
+    let cp1 = pts[i];
+    let cp2 = pts[i + 1];
+    let cp3 = pts[Math.min(pts.length - 1, i + 2)];
+
+    for (let s = 0; s < stepsPerSegment; s++) {
+      let t = s / stepsPerSegment;
+      let t2 = t * t, t3 = t2 * t;
+      let x = 0.5 * ((2 * cp1.x) + (-cp0.x + cp2.x) * t + (2 * cp0.x - 5 * cp1.x + 4 * cp2.x - cp3.x) * t2 + (-cp0.x + 3 * cp1.x - 3 * cp2.x + cp3.x) * t3);
+      let y = 0.5 * ((2 * cp1.y) + (-cp0.y + cp2.y) * t + (2 * cp0.y - 5 * cp1.y + 4 * cp2.y - cp3.y) * t2 + (-cp0.y + 3 * cp1.y - 3 * cp2.y + cp3.y) * t3);
+      spline.push({ x, y });
+    }
+  }
+  spline.push(pts[pts.length - 1]);
+
+  let acc = [0];
+  for (let i = 1; i < spline.length; i++) {
+    let d = Math.hypot(spline[i].x - spline[i - 1].x, spline[i].y - spline[i - 1].y);
+    acc.push(acc[i - 1] + (d > 0 ? d : 0.001));
+  }
+  return { points: spline, dists: acc, totalLen: acc[acc.length - 1] };
+}
+
+function getAirPosAtDist(splineData, d) {
+  let { points, dists, totalLen } = splineData;
+  if (!points || points.length < 2) return { x: 0, y: 0, ang: 0 };
+  if (d <= 0) {
+    return { x: points[0].x, y: points[0].y, ang: Math.atan2(points[1].y - points[0].y, points[1].x - points[0].x) };
+  }
+  if (d >= totalLen) {
+    let n = points.length - 1;
+    return { x: points[n].x, y: points[n].y, ang: Math.atan2(points[n].y - points[n - 1].y, points[n].x - points[n - 1].x) };
+  }
+  let i = 1;
+  while (i < dists.length - 1 && dists[i] < d) i++;
+  let segLen = dists[i] - dists[i - 1] || 0.0001;
+  let t = (d - dists[i - 1]) / segLen;
+  let x = points[i - 1].x + (points[i].x - points[i - 1].x) * t;
+  let y = points[i - 1].y + (points[i].y - points[i - 1].y) * t;
+  let ang = Math.atan2(points[i].y - points[i - 1].y, points[i].x - points[i - 1].x);
+  return { x, y, ang };
+}
+
+// ============================================================================
+// MOTOR DEL JUEGO EN TIEMPO REAL
+// ============================================================================
+function startGame(route = false, origin = 'editor', diffId = 'medium') {
+  let error = valid(room);
+  if (error) return toast(error);
+
+  let diff = DIFFICULTIES[diffId] || DIFFICULTIES.medium;
+  let groundRoutes = getAllGroundRoutes(room);
+  let airSpline = isAirPathComplete(room) ? buildSmoothAirSpline(room.airPath) : null;
+
+  screen = 'game';
+  game = {
+    route, origin, diff,
+    groundRoutes,
+    nextRouteIdx: 0,
+    airSpline,
+    hp: room.hp,
+    money: Math.round(room.money * diff.mult),
+    wave: -1, enemies: [], towers: [], queue: [],
+    spawn: 0, running: false, paused: false, speed: 1,
+    kills: 0, effects: [], floaters: [], done: false,
+    selectedTower: null
+  };
+
+  $('#app').innerHTML = `
+  <div class="row" style="margin-bottom:12px">
+    <button onclick="exitGame()">← ${origin === 'editor' ? 'Editor' : 'Salir'}</button>
+    <h2 style="margin:0;flex:1">${esc(room.name)} <span class="tag" style="color:${diff.badge};vertical-align:middle">${diff.name}</span></h2>
+    <button id="pause" onclick="game.paused=!game.paused;this.textContent=game.paused?'▶ Continuar':'Ⅱ Pausa'">Ⅱ Pausa</button>
+    <button onclick="game.speed=game.speed===1?2:1;this.textContent=game.speed+'×'">1×</button>
+  </div>
+  <div class="row" id="hud" style="margin-bottom:12px"></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="boardwrap"><canvas id="board" aria-label="Tablero de defensa"></canvas></div>
+      <p class="hint">• Haz clic en <b>cualquier casilla libre</b> para desplegar una torreta (sin pausar la partida).<br>• Haz clic en una <b>torreta colocada</b> para mostrar su <b>flecha verde ▲ de mejora</b> (hasta Nivel 4).<br>• Recuerda: los <b>aviones no se ralentizan con hielo</b> y solo reciben fuego de torretas con alcance aéreo.</p>
+    </section>
+    <aside class="panel">
+      <h3>Centro de Mando</h3>
+      <p id="status">Prepara tus defensas. Puedes construir y mejorar en cualquier momento.</p>
+      <button class="primary" style="width:100%;margin-bottom:12px" id="next" onclick="nextWave()">▶ Iniciar Horda 1</button>
+      <div id="wavePreview" class="codex-card" style="margin-bottom:12px"></div>
+      <div id="result"></div>
+    </aside>
+  </div>`;
+  setupCanvas();
+  updateWavePreview();
+  hud();
+  draw();
+}
+
+function updateWavePreview() {
+  if (!game) return;
+  let nextIdx = game.wave + 1;
+  if (nextIdx >= room.waves.length) {
+    $('#wavePreview').innerHTML = '<b>Todas las hordas desplegadas</b>';
+    return;
+  }
+  let groups = room.waves[nextIdx];
+  $('#wavePreview').innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px;color:var(--accent)">Próxima Horda (${nextIdx + 1}/${room.waves.length}):</div>
+    ${groups.map(g => {
+      let e = EN[g.type];
+      return `<div style="margin:4px 0;font-size:12px">
+        <span style="color:${e.color};font-weight:700">${g.count}× ${e.name}</span><br>
+        <span style="color:var(--muted)">Counter: <b>${e.counterName}</b></span>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function exitGame() {
+  let origin = game.origin;
+  if (!game.done && !confirm('¿Abandonar la batalla?')) return;
+  game = null;
+  if (origin === 'editor') editor(); else nav(origin);
+}
+
+function nextWave() {
+  let g = game;
+  if (!g || g.running || g.done) return;
+  g.wave++;
+  g.queue = room.waves[g.wave].flatMap(gr => Array.from({ length: gr.count }, () => gr.type));
+  g.spawn = 0;
+  g.running = true;
+  $('#next').disabled = true;
+  $('#status').textContent = '¡Horda en curso! Construye o mejora torretas en tiempo real.';
+  updateWavePreview();
+  beep(600, .15);
+  hud();
+}
+
+function hud() {
+  if (!game) return;
+  $('#hud').innerHTML = `
+    <span class="stat">♥ Cuartel: ${Math.max(0, game.hp)} / ${room.hp}</span>
+    <span class="stat" style="color:var(--accent)">¤ Créditos: ${game.money}</span>
+    <span class="stat">⚑ Horda: ${Math.max(0, game.wave + 1)} / ${room.waves.length}</span>
+    <span class="stat">💥 Destruidos: ${game.kills}</span>
+  `;
+}
+
+function getEnemyPos(e) {
+  let spec = EN[e.type];
+  if (spec && spec.air && game.airSpline) {
+    return getAirPosAtDist(game.airSpline, e.p);
+  }
+  let path = game.groundRoutes[e.routeIdx || 0] || game.groundRoutes[0];
+  let i = Math.min(Math.floor(e.p), path.length - 2);
+  let t = Math.min(1, e.p - i);
+  let x = path[i].x + (path[i + 1].x - path[i].x) * t;
+  let y = path[i].y + (path[i + 1].y - path[i].y) * t;
+  let ang = Math.atan2(path[i + 1].y - path[i].y, path[i + 1].x - path[i].x);
+  return { x, y, ang };
+}
+
+// ============================================================================
+// CÁLCULO DE ESTADÍSTICAS DE MEJORA DE TORRETA (NIVELES 1, 2, 3, 4)
+// ============================================================================
+function getTowerStats(t) {
+  let base = TW[t.type];
+  let lvl = t.level || 1;
+  let dmg = Math.round(base.dmg * (1 + (lvl - 1) * 0.65));
+  let range = +(base.range + (lvl - 1) * 0.35).toFixed(2);
+  let cd = +(base.cd * Math.pow(0.88, lvl - 1)).toFixed(2);
+  let upgradeCost = lvl < 4 ? Math.round(base.cost * (0.85 * lvl)) : null;
+  let totalInvested = base.cost
+    + (lvl > 1 ? Math.round(base.cost * 0.85) : 0)
+    + (lvl > 2 ? Math.round(base.cost * 1.7) : 0)
+    + (lvl > 3 ? Math.round(base.cost * 2.55) : 0);
+  let sellValue = Math.floor(totalInvested * 0.7);
+  return { ...base, lvl, dmg, range, cd, upgradeCost, sellValue };
+}
+
+function handleGameClick(p, clickX, clickY) {
+  let g = game;
+  if (g.done) return;
+
+  if (g.selectedTower) {
+    let st = g.selectedTower;
+    let cx = st.x + 0.5;
+    let cy = st.y + 0.5;
+
+    if (Math.hypot(clickX - cx, clickY - (cy - 0.62)) <= 0.45) {
+      let stats = getTowerStats(st);
+      if (stats.lvl >= 4) {
+        toast('Esta torreta ya alcanzó su Nivel Máximo (Nv. 4).');
+      } else if (g.money < stats.upgradeCost) {
+        toast(`Necesitas ${stats.upgradeCost} ¤ para mejorar esta torreta.`);
+      } else {
+        g.money -= stats.upgradeCost;
+        st.level = (st.level || 1) + 1;
+        g.effects.push({ kind: 'boom', x: st.x, y: st.y, color: '#4ade80', life: 0.35 });
+        addFloater(st.x, st.y - 0.5, `¡MEJORADA NV.${st.level}!`, '#4ade80');
+        beep(980, .12);
+        hud();
+      }
+      draw();
+      return;
+    }
+
+    if (Math.hypot(clickX - cx, clickY - (cy + 0.62)) <= 0.38) {
+      let stats = getTowerStats(st);
+      g.money += stats.sellValue;
+      g.towers = g.towers.filter(t => t !== st);
+      g.selectedTower = null;
+      addFloater(st.x, st.y, `+${stats.sellValue} ¤`, '#fde047');
+      beep(300, .1);
+      hud();
+      draw();
+      return;
+    }
+  }
+
+  let existing = g.towers.find(t => eq(t, p));
+  if (existing) {
+    g.selectedTower = (g.selectedTower === existing) ? null : existing;
+    draw();
+    return;
+  }
+
+  g.selectedTower = null;
+
+  if (isGroundOccupied(p)) {
+    toast('No puedes construir sobre los caminos ni sobre los cuarteles.');
+    draw();
+    return;
+  }
+
+  showModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Construir Torreta (En Vivo)</h2>
+      <span class="stat" style="color:var(--accent)">¤ ${g.money}</span>
+    </div>
+    <p class="hint">La batalla continúa en tiempo real. Elige una torreta para desplegarla en (${p.x + 1}, ${p.y + 1}):</p>
+    <div class="tower-grid">
+      ${room.allowed.map(i => {
+        let spec = TW[i];
+        return `
+        <button class="tower-btn" ${g.money < spec.cost ? 'disabled' : ''} onclick="buildTower(${p.x},${p.y},${i})">
+          <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+            <strong style="color:${spec.color}">${spec.name}</strong>
+            <span>${spec.cost} ¤</span>
+          </div>
+          <small>${spec.desc}</small>
+          <small style="color:${spec.canAir ? '#38bdf8' : '#fbbf24'}">${spec.canAir ? '✈ Ataca Tierra y Aire' : '⛰ Solo objetivos terrestres'} · Daño: ${spec.dmg}</small>
+        </button>`;
+      }).join('')}
+    </div>
+    <button onclick="document.getElementById('modal').close()">Cerrar</button>
+  `);
+}
+
+function buildTower(x, y, type) {
+  let g = game, c = TW[type].cost;
+  if (!g || g.money < c || g.towers.some(t => t.x === x && t.y === y) || isGroundOccupied({ x, y })) return;
+  g.money -= c;
+  let newTower = { x, y, type, level: 1, cd: 0, angle: 0, recoil: 0 };
+  g.towers.push(newTower);
+  g.selectedTower = newTower;
+  $('#modal').close();
+  beep(850, .1);
+  hud();
+  draw();
+}
+
+function addFloater(x, y, text, color) {
+  if (game) game.floaters.push({ x, y, text, color, life: 0.85 });
+}
+
+function step(dt) {
+  let g = game;
+  if (!g || g.paused || g.done) return;
+  dt *= g.speed;
+
+  g.effects = g.effects.filter(f => (f.life -= dt) > 0);
+  g.floaters = g.floaters.filter(f => { f.y -= dt * 0.55; return (f.life -= dt) > 0; });
+
+  if (g.running && g.queue.length) {
+    g.spawn -= dt;
+    if (g.spawn <= 0) {
+      let type = g.queue.shift();
+      let e = EN[type];
+      if (e) {
+        let routeIdx = 0;
+        if (!e.air && g.groundRoutes.length > 0) {
+          routeIdx = g.nextRouteIdx % g.groundRoutes.length;
+          g.nextRouteIdx++;
+        }
+        g.enemies.push({ type, routeIdx, p: 0, hp: e.hp, max: e.hp, slowTimer: 0, freezeTimer: 0, burnTimer: 0, poisonTimer: 0 });
+      }
+      g.spawn = .75;
+    }
+  }
+
+  for (let t of g.towers) {
+    t.cd = Math.max(0, t.cd - dt);
+    t.recoil = Math.max(0, t.recoil - dt * 5);
+  }
+
+  for (let e of g.enemies) {
+    let spec = EN[e.type];
+    let p = getEnemyPos(e);
+
+    if (spec.regen && e.hp < e.max && e.poisonTimer <= 0) {
+      e.hp = Math.min(e.max, e.hp + spec.regen * dt);
+    }
+
+    // Los aviones (spec.air) NO se ven afectados por auras de ralentización ni hielo
+    if (!spec.air) {
+      let inSlowAura = g.towers.some(t => {
+        let st = getTowerStats(t);
+        return st.special === 'slow' && Math.hypot(t.x - p.x, t.y - p.y) <= st.range;
+      });
+      if (inSlowAura && !spec.immuneTo.includes('ice')) {
+        e.slowTimer = 0.2;
+      }
+    }
+
+    e.slowTimer = Math.max(0, e.slowTimer - dt);
+    e.freezeTimer = Math.max(0, e.freezeTimer - dt);
+    e.burnTimer = Math.max(0, e.burnTimer - dt);
+    e.poisonTimer = Math.max(0, e.poisonTimer - dt);
+
+    if (e.burnTimer > 0) e.hp -= 12 * dt;
+    if (e.poisonTimer > 0) e.hp -= 10 * dt;
+
+    let speedMult = 1;
+    if (!spec.air) {
+      if (e.freezeTimer > 0) speedMult = 0.12;
+      else if (e.slowTimer > 0) speedMult = 0.45;
+    }
+
+    e.p += spec.speed * dt * speedMult;
+  }
+
+  for (let t of g.towers) {
+    let spec = getTowerStats(t);
+    // Filtrar objetivos: si la torreta NO tiene capacidad aérea (canAir: false), ignora aviones
+    let targets = g.enemies
+      .filter(e => {
+        if (e.hp <= 0) return false;
+        let eSpec = EN[e.type];
+        if (eSpec.air && !spec.canAir) return false;
+        return Math.hypot(getEnemyPos(e).x - t.x, getEnemyPos(e).y - t.y) <= spec.range;
+      })
+      .sort((a, b) => b.p - a.p);
+
+    if (!targets.length) continue;
+    let target = targets[0];
+    let tp = getEnemyPos(target);
+
+    t.angle = Math.atan2(tp.y - t.y, tp.x - t.x);
+
+    if (t.cd > 0) continue;
+    t.cd = spec.cd;
+    t.recoil = 1;
+
+    const applyHit = (enemy, baseDmg) => {
+      let eSpec = EN[enemy.type];
+      if (eSpec.air && !spec.canAir) return;
+
+      let finalDmg = baseDmg;
+      let label = null;
+      let lColor = '#fff';
+
+      if (eSpec.weakTo.includes(spec.type)) {
+        finalDmg = Math.round(baseDmg * 2.5);
+        label = `¡CRÍTICO -${finalDmg}!`;
+        lColor = '#4ade80';
+      } else if (eSpec.immuneTo.includes(spec.type)) {
+        if (eSpec.strict) {
+          finalDmg = 0;
+          label = 'INMUNE';
+          lColor = '#94a3b8';
+        } else {
+          finalDmg = Math.max(1, Math.round(baseDmg * 0.15));
+          label = `Blindado -${finalDmg}`;
+          lColor = '#fbbf24';
+        }
+      }
+
+      enemy.hp -= finalDmg;
+
+      // Los aviones NO se congelan ni ralentizan con hielo
+      if (!eSpec.air && spec.type === 'ice' && !eSpec.immuneTo.includes('ice')) {
+        enemy.freezeTimer = eSpec.weakTo.includes('ice') ? 1.8 : 0.8;
+      }
+      if ((spec.type === 'fire' || spec.type === 'magma') && !eSpec.immuneTo.includes('fire')) {
+        enemy.burnTimer = 2.0;
+      }
+      if ((spec.type === 'acid' || spec.type === 'nano') && !eSpec.immuneTo.includes('acid')) {
+        enemy.poisonTimer = 2.5;
+      }
+
+      if (label && Math.random() < 0.65) {
+        let ep = getEnemyPos(enemy);
+        addFloater(ep.x, ep.y - 0.3, label, lColor);
+      }
+    };
+
+    if (spec.special === 'splash') {
+      for (let e of g.enemies) {
+        if (!EN[e.type].air && Math.hypot(getEnemyPos(e).x - tp.x, getEnemyPos(e).y - tp.y) <= 1.35) applyHit(e, spec.dmg);
+      }
+      g.effects.push({ kind: 'boom', x: tp.x, y: tp.y, color: spec.color, life: .32 });
+      beep(110, .1);
+    } else {
+      applyHit(target, spec.dmg);
+      g.effects.push({
+        kind: spec.type === 'fire' ? 'flame' : 'beam',
+        x: t.x, y: t.y, tx: tp.x, ty: tp.y,
+        color: spec.color, life: .14
+      });
+      beep(spec.type === 'laser' || spec.type === 'void' ? 950 : 420, .025);
+    }
+  }
+
+  let survivors = [];
+  for (let e of g.enemies) {
+    let eSpec = EN[e.type];
+    let eRoute = g.groundRoutes[e.routeIdx || 0] || g.groundRoutes[0];
+    let reachedEnd = eSpec.air
+      ? (!g.airSpline || e.p >= g.airSpline.totalLen)
+      : (e.p >= eRoute.length - 1);
+
+    if (e.hp <= 0) {
+      let baseReward = 14 + (e.type % 20) * 3;
+      let reward = Math.max(3, Math.round(baseReward * g.diff.mult));
+      g.money += reward;
+      g.kills++;
+      let ep = getEnemyPos(e);
+      addFloater(ep.x, ep.y, `+${reward} ¤`, '#fde047');
+    } else if (reachedEnd) {
+      g.hp -= eSpec.leak;
+      beep(140, .14);
+    } else {
+      survivors.push(e);
+    }
+  }
+  g.enemies = survivors;
+
+  if (g.hp <= 0) finish(false);
+  else if (g.running && !g.queue.length && !g.enemies.length) {
+    g.running = false;
+    let waveBonus = Math.round(50 * g.diff.mult);
+    g.money += waveBonus;
+    if (g.wave === room.waves.length - 1) finish(true);
+    else {
+      $('#next').disabled = false;
+      $('#next').textContent = '▶ Iniciar Horda ' + (g.wave + 2);
+      $('#status').textContent = `Horda rechazada (+${waveBonus} ¤). Mejora tus torretas o inicia la siguiente.`;
+      beep(900, .2);
+    }
+  }
+  hud();
+}
+
+function finish(win) {
+  game.done = true;
+  game.running = false;
+  $('#next').disabled = true;
+  $('#status').textContent = win ? '¡Sector asegurado con éxito!' : 'Tu cuartel ha sido destruido.';
+  if (win && !db.wins.includes(room.id) && db.rooms.some(r => r.id === room.id)) {
+    db.wins.push(room.id);
+    persist();
+  }
+  $('#result').innerHTML = `
+    <h2 style="margin-top:16px">${win ? '🏆 Victoria (' + game.diff.name + ')' : '💀 Derrota'}</h2>
+    <p>Enemigos destruidos: <b>${game.kills}</b></p>
+    <button onclick="startGame(game.route,game.origin,game.diff.id)">↻ Reintentar (${game.diff.name})</button>
+    <button onclick="promptDifficulty(game.route,game.origin)">⚙ Cambiar dificultad</button>
+    ${win && game.route && routeIndex < db.route.length - 1 ? '<button class="primary" onclick="playRoute(routeIndex+1,game.diff.id)">Siguiente cuarto →</button>' : ''}
+  `;
+  beep(win ? 1000 : 100, .4);
+}
+
+// ============================================================================
+// RENDERIZADO EN CANVAS (SOPORTE PARA MÚLTIPLES CAMINOS CONVERGENTES)
+// ============================================================================
+function fillBox(ctx, x, y, w, h) {
+  ctx.fillRect(x, y, w, h);
+}
+
+function drawAirplane(ctx, x, y, ang, type) {
+  let spec = EN[type];
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.save();
+  ctx.translate(10, 22);
+  ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.moveTo(16, 0);
+  ctx.lineTo(-10, -18);
+  ctx.lineTo(-6, 0);
+  ctx.lineTo(-10, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.rotate(ang);
+  let scale = type === 23 ? 1.25 : (type === 21 ? 1.12 : 0.98);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = spec.color;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(19, 0);
+  ctx.lineTo(-6, -22);
+  ctx.lineTo(-12, -18);
+  ctx.lineTo(-7, 0);
+  ctx.lineTo(-12, 18);
+  ctx.lineTo(-6, 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-10, 0);
+  ctx.lineTo(-19, -9);
+  ctx.lineTo(-19, 9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = spec.turret;
+  ctx.beginPath();
+  ctx.ellipse(2, 0, 15, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.ellipse(6, 0, 6, 2.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(-15, -4, 3, 2.5);
+  ctx.fillRect(-15, 1.5, 3, 2.5);
+
+  ctx.restore();
+}
+
+function drawTank(ctx, x, y, ang, type, state = {}) {
+  let spec = EN[type];
+  if (spec.air) {
+    drawAirplane(ctx, x, y, ang, type);
+    return;
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 18, 13, ang, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.rotate(ang);
+
+  if (type !== 4) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-16, -14, 32, 5);
+    ctx.fillRect(-16, 9, 32, 5);
+    ctx.fillStyle = '#475569';
+    for (let tx = -14; tx <= 12; tx += 5) {
+      ctx.fillRect(tx, -14, 2, 5);
+      ctx.fillRect(tx, 9, 2, 5);
+    }
+  } else {
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(0, -14, 6, 0, Math.PI * 2);
+    ctx.arc(0, 14, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = spec.color;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+
+  if (type === 10 || type === 14 || type === 18 || type === 19) {
+    ctx.fillRect(-18, -12, 36, 24);
+    ctx.strokeRect(-18, -12, 36, 24);
+    ctx.fillStyle = spec.turret;
+    ctx.fillRect(10, -10, 6, 20);
+  } else {
+    ctx.fillRect(-14, -10, 28, 20);
+    ctx.strokeRect(-14, -10, 28, 20);
+  }
+
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(2, -2.5, 17, 5);
+  ctx.fillStyle = spec.turret;
+  ctx.fillRect(16, -3.5, 4, 7);
+
+  ctx.fillStyle = spec.turret;
+  ctx.beginPath();
+  ctx.arc(-2, 0, 7.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+
+  if (state.freezeTimer > 0 || state.slowTimer > 0) {
+    ctx.strokeStyle = '#67e8f9';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-14, -14, 28, 28);
+  }
+  if (state.burnTimer > 0) {
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.45)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawTurret(ctx, x, y, t) {
+  let spec = TW[t.type];
+  let lvl = t.level || 1;
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (lvl > 1) {
+    ctx.strokeStyle = lvl === 4 ? '#facc15' : (lvl === 3 ? '#38bdf8' : '#4ade80');
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    let a = (i * Math.PI) / 4 + Math.PI / 8;
+    let r = 19;
+    i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = spec.sec;
+  ctx.beginPath();
+  ctx.arc(0, 0, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.rotate(t.angle || 0);
+  let kick = -(t.recoil || 0) * 3.5;
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.2;
+
+  if (spec.type === 'fire' || spec.type === 'magma') {
+    ctx.fillStyle = '#ea580c';
+    ctx.fillRect(4 + kick, -4, 17, 8);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(19 + kick, -3, 3, 6);
+  } else if (spec.type === 'ice') {
+    ctx.fillStyle = '#a5f3fc';
+    ctx.beginPath();
+    ctx.moveTo(6, -6); ctx.lineTo(20, 0); ctx.lineTo(6, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (spec.type === 'electric' || spec.type === 'emp') {
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(4, -5); ctx.lineTo(18, -3);
+    ctx.moveTo(4, 5); ctx.lineTo(18, 3);
+    ctx.stroke();
+  } else if (spec.type === 'sniper' || spec.type === 'rail') {
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(4 + kick, -2.5, 23, 5);
+    ctx.strokeRect(4 + kick, -2.5, 23, 5);
+  } else if (spec.type === 'explosive' || spec.type === 'aa') {
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(4 + kick, -7, 15, 5);
+    ctx.fillRect(4 + kick, 2, 15, 5);
+  } else {
+    ctx.fillRect(4 + kick, -3.5, 17, 7);
+    ctx.strokeRect(4 + kick, -3.5, 17, 7);
+    if (lvl >= 3) {
+      ctx.fillRect(4 + kick, -6.5, 14, 3);
+      ctx.fillRect(4 + kick, 3.5, 14, 3);
+    }
+  }
+
+  ctx.fillStyle = spec.color;
+  ctx.beginPath();
+  ctx.arc(0, 0, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (lvl > 1) {
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 10px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('★'.repeat(lvl - 1), 0, -15);
+  }
+
+  ctx.restore();
+}
+
+function draw() {
+  if (!canvas || !ctx || !room || !document.contains(canvas)) return;
+  normalizeRoom(room);
+  let light = document.body.classList.contains('light');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  let S = 56;
+
+  // Cuadrícula de terreno construible
+  for (let y = 0; y < room.h; y++) {
+    for (let x = 0; x < room.w; x++) {
+      let border = isBorder({ x, y }, room.w, room.h);
+      if (screen === 'editor' && tool === 'air' && border) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+      } else {
+        ctx.fillStyle = light ? ((x + y) % 2 ? '#dfe9e9' : '#e7efee') : ((x + y) % 2 ? '#13222d' : '#172936');
+      }
+      ctx.fillRect(x * S, y * S, S - 1, S - 1);
+    }
+  }
+
+  // Dibujo unificado de caminos múltiples y ramificaciones
+  const pathSet = new Set(room.path.map(p => `${p.x},${p.y}`));
+  if (room.hq) pathSet.add(`${room.hq.x},${room.hq.y}`);
+  room.spawns.forEach(s => pathSet.add(`${s.x},${s.y}`));
+
+  if (room.path.length > 0) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const drawRoadLayer = (width, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let p of room.path) {
+        let cx = (p.x + 0.5) * S, cy = (p.y + 0.5) * S;
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + 0.01, cy);
+        if (pathSet.has(`${p.x + 1},${p.y}`)) { ctx.moveTo(cx, cy); ctx.lineTo(cx + S, cy); }
+        if (pathSet.has(`${p.x},${p.y + 1}`)) { ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + S); }
+      }
+      for (let s of room.spawns) {
+        let cx = (s.x + 0.5) * S, cy = (s.y + 0.5) * S;
+        if (pathSet.has(`${s.x + 1},${s.y}`)) { ctx.moveTo(cx, cy); ctx.lineTo(cx + S, cy); }
+        if (pathSet.has(`${s.x},${s.y + 1}`)) { ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + S); }
+      }
+      if (room.hq) {
+        let cx = (room.hq.x + 0.5) * S, cy = (room.hq.y + 0.5) * S;
+        if (pathSet.has(`${room.hq.x + 1},${room.hq.y}`)) { ctx.moveTo(cx, cy); ctx.lineTo(cx + S, cy); }
+        if (pathSet.has(`${room.hq.x},${room.hq.y + 1}`)) { ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + S); }
+      }
+      ctx.stroke();
+    };
+
+    drawRoadLayer(40, light ? '#94a3b8' : '#334155');
+    drawRoadLayer(32, light ? '#cbd5e1' : '#475569');
+
+    ctx.setLineDash([6, 6]);
+    drawRoadLayer(2, '#fbbf2466');
+    ctx.setLineDash([]);
+  }
+
+  // Ruta Aérea Curva
+  if (room.airPath && room.airPath.length > 0) {
+    if (room.airPath.length >= 2) {
+      let sp = buildSmoothAirSpline(room.airPath);
+      if (sp) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        sp.points.forEach((pt, idx) => {
+          let px = (pt.x + 0.5) * S, py = (pt.y + 0.5) * S;
+          idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    if (screen === 'editor') {
+      room.airPath.forEach((pt, idx) => {
+        let cx = (pt.x + 0.5) * S, cy = (pt.y + 0.5) * S;
+        ctx.fillStyle = idx === 0 ? '#22c55e' : (idx === room.airPath.length - 1 && isBorder(pt, room.w, room.h) ? '#ef4444' : '#38bdf8');
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✈' + (idx + 1), cx, cy);
+      });
+    }
+  }
+
+  // Cuarteles (uno o múltiples Cuarteles Enemigos + Tu Cuartel)
+  function drawBaseBlock(p, color, label, sub) {
+    if (!p) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(p.x * S + 5, p.y * S + 5, S - 10, S - 10);
+    ctx.strokeStyle = '#ffffff44';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(p.x * S + 5, p.y * S + 5, S - 10, S - 10);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 22px system-ui';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, (p.x + .5) * S, (p.y + .45) * S);
+    ctx.font = 'bold 9px system-ui';
+    ctx.fillText(sub, (p.x + .5) * S, (p.y + .8) * S);
+  }
+  room.spawns.forEach((sp, idx) => {
+    drawBaseBlock(sp, '#be123c', '⚑', room.spawns.length > 1 ? `FRENTE ${idx + 1}` : 'INVASIÓN');
+  });
+  drawBaseBlock(room.hq, '#0284c7', '⌂', 'CUARTEL');
+
+  if (game) {
+    for (let t of game.towers) {
+      let spec = getTowerStats(t);
+      if (t === game.selectedTower || spec.special === 'slow') {
+        ctx.beginPath();
+        ctx.arc((t.x + .5) * S, (t.y + .5) * S, spec.range * S, 0, Math.PI * 2);
+        ctx.fillStyle = spec.type === 'ice' ? 'rgba(103, 232, 249, 0.12)' : 'rgba(110, 231, 183, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = spec.type === 'ice' ? 'rgba(103, 232, 249, 0.45)' : 'rgba(110, 231, 183, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    for (let t of game.towers) {
+      let cx = (t.x + .5) * S, cy = (t.y + .5) * S;
+      drawTurret(ctx, cx, cy, t);
+      if (showLabels && t !== game.selectedTower) {
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(11, 18, 32, 0.8)';
+        let name = TW[t.type].name.split(' ')[0];
+        ctx.fillRect(cx - 26, cy + 17, 52, 12);
+        ctx.fillStyle = TW[t.type].color;
+        ctx.fillText(`${name} N${t.level || 1}`, cx, cy + 23);
+      }
+    }
+
+    let groundEnemies = game.enemies.filter(e => !EN[e.type].air);
+    let airEnemies = game.enemies.filter(e => EN[e.type].air);
+
+    for (let e of [...groundEnemies, ...airEnemies]) {
+      let p = getEnemyPos(e);
+      let x = (p.x + .5) * S, y = (p.y + .5) * S;
+      drawTank(ctx, x, y, p.ang, e.type, e);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x - 18, y - 24, 36, 5);
+      ctx.fillStyle = e.freezeTimer > 0 ? '#67e8f9' : '#4ade80';
+      ctx.fillRect(x - 18, y - 24, 36 * Math.max(0, e.hp / e.max), 5);
+
+      if (showLabels) {
+        let shortName = EN[e.type].name.replace('Tanque ', '').replace('✈ ', '');
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(11, 18, 32, 0.82)';
+        ctx.fillRect(x - 34, y - 37, 68, 12);
+        ctx.fillStyle = EN[e.type].color;
+        ctx.fillText(shortName, x, y - 31);
+      }
+    }
+
+    for (let f of game.effects) {
+      ctx.save();
+      if (f.kind === 'boom') {
+        ctx.fillStyle = f.color + '66';
+        ctx.beginPath();
+        ctx.arc((f.x + .5) * S, (f.y + .5) * S, (1 - f.life / .32) * S * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f.kind === 'flame') {
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo((f.x + .5) * S, (f.y + .5) * S);
+        ctx.lineTo((f.tx + .5) * S, (f.ty + .5) * S);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo((f.x + .5) * S, (f.y + .5) * S);
+        ctx.lineTo((f.tx + .5) * S, (f.ty + .5) * S);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (let fl of game.floaters) {
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = fl.color;
+      ctx.fillText(fl.text, (fl.x + .5) * S, (fl.y + .5) * S);
+    }
+
+    if (game.selectedTower) {
+      let st = game.selectedTower;
+      let stats = getTowerStats(st);
+      let cx = (st.x + 0.5) * S;
+      let cy = (st.y + 0.5) * S;
+
+      let upY = cy - 34;
+      let canAfford = stats.upgradeCost !== null && game.money >= stats.upgradeCost;
+
+      ctx.save();
+      ctx.fillStyle = stats.lvl >= 4 ? '#475569' : (canAfford ? '#16a34a' : '#7f1d1d');
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, upY, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(cx, upY - 8);
+      ctx.lineTo(cx - 7, upY + 1);
+      ctx.lineTo(cx - 3, upY + 1);
+      ctx.lineTo(cx - 3, upY + 7);
+      ctx.lineTo(cx + 3, upY + 7);
+      ctx.lineTo(cx + 3, upY + 1);
+      ctx.lineTo(cx + 7, upY + 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
+      fillBox(ctx, cx - 34, upY - 32, 68, 15);
+      ctx.fillStyle = stats.lvl >= 4 ? '#facc15' : (canAfford ? '#4ade80' : '#fca5a5');
+      ctx.font = 'bold 10px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(stats.lvl >= 4 ? 'MÁX NV.4' : `▲ ${stats.upgradeCost} ¤`, cx, upY - 24.5);
+
+      let downY = cy + 34;
+      ctx.fillStyle = 'rgba(153, 27, 27, 0.94)';
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 1.5;
+      fillBox(ctx, cx - 30, downY - 9, 60, 18);
+      ctx.strokeRect(cx - 30, downY - 9, 60, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px system-ui';
+      ctx.fillText(`✕ +${stats.sellValue}¤`, cx, downY);
+      ctx.restore();
+    }
+  }
+}
+
+let last = 0;
+function loop(t) {
+  let dt = Math.min((t - last) / 1000, .05);
+  last = t;
+  try {
+    if (game) {
+      step(dt);
+      draw();
+    }
+  } catch (err) {
+    console.error('Error en ciclo de juego:', err);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+home();
+</script>
+</body>
+</html>
