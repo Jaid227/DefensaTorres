@@ -10,7 +10,7 @@ body.light{color-scheme:light;--bg:#edf2f7;--panel:#fff;--tile:#dde8ef;--line:#b
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
 button,input,select{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--tile);color:var(--text);padding:9px 13px;border-radius:10px;min-height:40px;transition:0.15s}
+button{cursor:pointer;border:1px solid var(--line);background:var(--tile);color:var(--text);padding:9px 13px;border-radius:10px;min-height:40px;transition:0.15s;touch-action:manipulation}
 button:hover:not(:disabled),button.active{border-color:var(--accent);color:var(--accent)}
 button.primary{background:var(--accent);color:var(--bg);font-weight:750}
 button:disabled{opacity:.4;cursor:default}
@@ -30,7 +30,7 @@ p{line-height:1.5;color:var(--muted)}
 .cards small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
 .boardwrap{position:relative;width:100%;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .tools button{flex:1 0 auto;font-size:13px;padding:8px 10px}
 .subtools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;align-items:center}
@@ -61,6 +61,9 @@ footer a{color:var(--muted)}
 .alert-box{background:rgba(56,189,248,0.14);border:1px solid #38bdf8;color:#bae6fd;padding:10px;border-radius:10px;font-size:12.5px;margin-bottom:10px}
 .diff-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .diff-cards button{text-align:center;padding:16px 10px}
+.dock-bar{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;margin-top:10px;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.dock-item{flex:0 0 auto;min-width:128px;text-align:left;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.dock-item.selected{border-color:var(--accent);background:var(--tile);box-shadow:0 0 0 1px var(--accent)}
 @media(max-width:920px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.codex-grid{grid-template-columns:1fr}.diff-cards{grid-template-columns:1fr}}
 </style>
 </head>
@@ -123,7 +126,7 @@ const TW = [
 ];
 
 // ============================================================================
-// 20 TANQUES TERRESTRES + 4 AVIONES ENEMIGOS (LOS AVIONES NO SE RALENTIZAN CON HIELO)
+// 20 TANQUES TERRESTRES + 4 AVIONES ENEMIGOS
 // ============================================================================
 const EN = [
   { id:0,  air:false, name:'Tanque Explorador',     hp:25,  speed:1.55, leak:1,  color:'#94a3b8', turret:'#cbd5e1', weakTo:['ballistic','aa'], immuneTo:[], strict:false, counterName:'Ametralladora Ligera', desc:'Ligero y veloz. Fácil de abatir con fuego rápido.' },
@@ -161,6 +164,7 @@ db.wins ??= [];
 
 let room, tool = 'path', eraseFilter = 'all', screen = 'home', game = null, canvas, ctx, routeIndex = -1, soundOn = true, audio, dirty = false, showLabels = true;
 let isDragging = false, lastDragCell = null;
+let modalOpenedAt = 0;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function persist() {
@@ -201,7 +205,6 @@ $('#theme').onclick = () => applyTheme(!document.body.classList.contains('light'
 $('#sound').onclick = () => { soundOn = !soundOn; $('#sound').textContent = '♫ Sonido: ' + (soundOn ? 'sí' : 'no'); beep(); };
 try { applyTheme(localStorage.getItem('defensa-theme') === 'light'); } catch {}
 
-// Normaliza cuartos viejos (spawn único) al formato de múltiples cuarteles enemigos (spawns: [])
 function normalizeRoom(r) {
   if (!r) return fresh();
   if (!Array.isArray(r.spawns)) {
@@ -245,7 +248,7 @@ function home() {
   <section class="hero">
     <div class="eyebrow">20 TANQUES · 4 AVIONES · 20 TORRETAS MEJORABLES</div>
     <h2>Defensa total.<br>Tierra y cielo.</h2>
-    <p>Diseña múltiples caminos convergentes hacia tu cuartel, elige tu nivel de dificultad y defiende el sector contra tanques blindados y escuadrones aéreos.</p>
+    <p>Diseña múltiples caminos y bifurcaciones conectadas hacia tu cuartel, elige tu nivel de dificultad y defiende el sector contra tanques blindados y escuadrones aéreos.</p>
     <div class="cards">
       <button onclick="newRoom()">＋ Crear mapa<small>Traza caminos múltiples deslizando el cursor y rutas aéreas</small></button>
       <button onclick="nav('route')">⚑ Campaña y ruta<small>Ordena tus cuartos y juega la campaña</small></button>
@@ -254,7 +257,7 @@ function home() {
   </section>
   <section class="panel" style="margin-top:18px">
     <h3>Despliegue rápido</h3>
-    <p>Prueba el mapa de demostración con <b>dos caminos convergentes</b> de tanques terrestres y <b>aviones enemigos desde la Horda 1</b>.</p>
+    <p>Prueba el mapa de demostración con <b>caminos ramificados</b> de tanques terrestres y <b>aviones enemigos desde la Horda 1</b>.</p>
     <div class="row">
       <button class="primary" onclick="demo()">▶ Jugar mapa de demostración</button>
       <button onclick="demoEditor()">⚙ Editar mapa de demostración</button>
@@ -268,24 +271,25 @@ function home() {
 
 function buildDemoRoom() {
   let r = fresh();
-  r.name = 'Frente Convergente Tierra y Aire';
+  r.name = 'Frente Ramificado Tierra y Aire';
   r.money = 800;
-  // Dos frentes de invasión terrestres que convergen en Tu Cuartel (14, 6)
   r.spawns = [
     { x: 1, y: 2 },
     { x: 1, y: 9 }
   ];
-  let pathSet = [
-    // Camino Norte
+  r.path = [
+    // Rama Norte
     ...Array.from({ length: 7 }, (_, i) => ({ x: i + 2, y: 2 })),
     { x: 8, y: 3 }, { x: 8, y: 4 }, { x: 8, y: 5 }, { x: 8, y: 6 },
-    // Camino Sur
+    // Rama Sur
     ...Array.from({ length: 7 }, (_, i) => ({ x: i + 2, y: 9 })),
     { x: 8, y: 8 }, { x: 8, y: 7 },
-    // Tramo común hacia Tu Cuartel
+    // Bifurcación Central alternativa hacia el cuartel
+    { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 },
+    { x: 11, y: 5 }, { x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 14, y: 5 },
+    // Tramo principal hacia Tu Cuartel
     { x: 9, y: 6 }, { x: 10, y: 6 }, { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 }
   ];
-  r.path = pathSet;
   r.hq = { x: 14, y: 6 };
   r.airPath = [
     { x: 3, y: 0 },
@@ -336,15 +340,14 @@ function openCodex() {
         </div>
       `).join('')}
     </div>
-    <div class="row" style="margin-top:16px"><button class="primary" onclick="document.getElementById('modal').close()">Entendido</button></div>
+    <div class="row" style="margin-top:16px"><button class="primary" onclick="closeModalSafe()">Entendido</button></div>
   `);
 }
 
 // ============================================================================
-// UTILIDADES DE RUTAS MÚLTIPLES (BFS DESDE CADA CUARTEL ENEMIGO A TU CUARTEL)
+// GRAFO DE CAMINOS DIRECTOS HACIA TU CUARTEL (SIN RETROCESO NI DESVÍO A OTROS SPAWNS)
 // ============================================================================
 const eq = (a, b) => a && b && a.x === b.x && a.y === b.y;
-const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const isBorder = (p, w, h) => p.x === 0 || p.y === 0 || p.x === w - 1 || p.y === h - 1;
 
 function hasAirEnemies(r) {
@@ -355,45 +358,110 @@ function isAirPathComplete(r) {
   return r.airPath && r.airPath.length >= 3 && isBorder(r.airPath[0], r.w, r.h) && isBorder(r.airPath.at(-1), r.w, r.h);
 }
 
-// Calcula todas las rutas terrestres convergentes (una por cada Cuartel Enemigo conectado al Cuartel Principal)
-function getAllGroundRoutes(r) {
+function buildGroundNetwork(r) {
   normalizeRoom(r);
   if (!r.spawns || r.spawns.length === 0 || !r.hq || !r.path || r.path.length === 0) return null;
 
   const key = p => `${p.x},${p.y}`;
-  const walkable = new Set(r.path.map(key));
-  walkable.add(key(r.hq));
-  r.spawns.forEach(s => walkable.add(key(s)));
+  const spawnKeys = new Set(r.spawns.map(key));
+  const walkable = new Map();
+  r.path.forEach(p => walkable.set(key(p), { x: p.x, y: p.y }));
+  walkable.set(key(r.hq), { x: r.hq.x, y: r.hq.y });
+  r.spawns.forEach(s => walkable.set(key(s), { x: s.x, y: s.y }));
 
-  let routes = [];
-  for (let sp of r.spawns) {
-    let queue = [[sp]];
-    let visited = new Set([key(sp)]);
-    let foundPath = null;
+  // BFS inverso desde Tu Cuartel (r.hq) calculando distancia exacta hacia Tu Cuartel.
+  // Los demás Cuarteles Enemigos solo se consideran como punto de partida (no como casilla de paso entre rutas).
+  const distToHq = new Map();
+  const hqKey = key(r.hq);
+  distToHq.set(hqKey, 0);
+  const queue = [{ x: r.hq.x, y: r.hq.y }];
+  const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
-    while (queue.length > 0) {
-      let currentPath = queue.shift();
-      let curr = currentPath[currentPath.length - 1];
-      if (eq(curr, r.hq)) {
-        foundPath = currentPath;
-        break;
-      }
-      const dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
-      for (let d of dirs) {
-        let nx = curr.x + d.x, ny = curr.y + d.y;
-        let nk = `${nx},${ny}`;
-        // Permite caminar por casillas de camino o llegar al HQ (evita atravesar otro spawn intermedio si no es necesario)
-        let isOtherSpawn = r.spawns.some(os => !eq(os, sp) && os.x === nx && os.y === ny);
-        if (walkable.has(nk) && !visited.has(nk) && !isOtherSpawn) {
-          visited.add(nk);
-          queue.push([...currentPath, { x: nx, y: ny }]);
-        }
+  while (queue.length > 0) {
+    let curr = queue.shift();
+    let ck = key(curr);
+    if (spawnKeys.has(ck)) continue; // No atravesar un cuartel enemigo para llegar a otro
+    let d = distToHq.get(ck);
+    for (let dir of dirs) {
+      let nx = curr.x + dir.x, ny = curr.y + dir.y;
+      let nk = `${nx},${ny}`;
+      if (walkable.has(nk) && !distToHq.has(nk)) {
+        distToHq.set(nk, d + 1);
+        queue.push({ x: nx, y: ny });
       }
     }
-    if (!foundPath || foundPath.length < 3) return null; // Requiere al menos 1 casilla de camino entre spawn y HQ
-    routes.push(foundPath);
   }
-  return routes;
+
+  const validSpawns = [];
+  for (let sp of r.spawns) {
+    let sk = key(sp);
+    if (!distToHq.has(sk) || distToHq.get(sk) < 2) return null;
+    validSpawns.push({ x: sp.x, y: sp.y });
+  }
+
+  return { walkable, distToHq, validSpawns, spawnKeys, hq: { x: r.hq.x, y: r.hq.y } };
+}
+
+// Genera una ruta aleatoria completa desde el spawn hasta Tu Cuartel,
+// asegurando que cada paso avance estrictamente hacia Tu Cuartel y nunca repita casillas ni entre a otros spawns.
+function generateDirectRouteToHq(net, startSpawn) {
+  const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+  const visited = new Set([`${startSpawn.x},${startSpawn.y}`]);
+  const route = [{ x: startSpawn.x, y: startSpawn.y }];
+
+  function dfs(curr) {
+    if (eq(curr, net.hq)) return true;
+    let currDist = net.distToHq.get(`${curr.x},${curr.y}`) ?? 999;
+
+    let candidates = [];
+    for (let d of dirs) {
+      let nx = curr.x + d.x, ny = curr.y + d.y;
+      let nk = `${nx},${ny}`;
+      if (!net.distToHq.has(nk) || visited.has(nk)) continue;
+      // Nunca entrar a otro Cuartel Enemigo
+      if (net.spawnKeys.has(nk)) continue;
+      let nd = net.distToHq.get(nk);
+      // Permitir pasos que acortan distancia al cuartel o rodeos laterales que siguen conectados sin retroceder
+      if (nd <= currDist + 1) {
+        candidates.push({ x: nx, y: ny, key: nk, dist: nd });
+      }
+    }
+
+    // Mezclar aleatoriamente priorizando los pasos que acercan directamente al cuartel
+    candidates.sort((a, b) => (a.dist - b.dist) + (Math.random() - 0.5) * 1.4);
+
+    for (let next of candidates) {
+      visited.add(next.key);
+      route.push({ x: next.x, y: next.y });
+      if (dfs(next)) return true;
+      route.pop();
+      visited.delete(next.key);
+    }
+    return false;
+  }
+
+  if (dfs(startSpawn)) return route;
+
+  // Respaldo garantizado por gradiente estricto hacia Tu Cuartel
+  let fallback = [{ x: startSpawn.x, y: startSpawn.y }];
+  let curr = { x: startSpawn.x, y: startSpawn.y };
+  let guard = 0;
+  while (!eq(curr, net.hq) && guard++ < 500) {
+    let currDist = net.distToHq.get(`${curr.x},${curr.y}`);
+    let best = null;
+    for (let d of dirs) {
+      let nx = curr.x + d.x, ny = curr.y + d.y;
+      let nk = `${nx},${ny}`;
+      if (net.distToHq.has(nk) && !net.spawnKeys.has(nk) && net.distToHq.get(nk) < currDist) {
+        best = { x: nx, y: ny };
+        break;
+      }
+    }
+    if (!best) break;
+    fallback.push(best);
+    curr = best;
+  }
+  return fallback;
 }
 
 function valid(r) {
@@ -401,8 +469,8 @@ function valid(r) {
   if (!r.spawns || r.spawns.length === 0) return 'Coloca al menos un Cuartel Enemigo en el mapa.';
   if (!r.hq) return 'Coloca Tu Cuartel en el mapa.';
   if (!r.path || r.path.length === 0) return 'Traza al menos un camino entre los cuarteles.';
-  let routes = getAllGroundRoutes(r);
-  if (!routes) return 'Todos los Cuarteles Enemigos deben estar conectados a Tu Cuartel mediante casillas de Camino.';
+  let net = buildGroundNetwork(r);
+  if (!net) return 'Todos los Cuarteles Enemigos deben estar conectados a Tu Cuartel mediante casillas de Camino.';
   if (!r.allowed.length) return 'Activa al menos una torreta disponible.';
   if (hasAirEnemies(r) && !isAirPathComplete(r)) {
     return 'Hay aviones en las hordas: debes trazar una Ruta Aérea completa (Margen → Centro → Margen).';
@@ -462,7 +530,7 @@ function editor() {
     <aside>
       <section class="panel">
         <h3>Reglas del cuarto</h3>
-        <p class="hint" style="color:var(--accent)">✔ Puedes crear <b>varios caminos</b> y varios Cuarteles Enemigos conectados al mismo Cuartel Principal.</p>
+        <p class="hint" style="color:var(--accent)">✔ Crea <b>caminos ramificados o múltiples</b> conectados a Mi Cuartel: cada tanque elegirá una ruta directa hacia Tu Cuartel sin retroceder.</p>
         <div class="two">
           <label class="field">Columnas<select onchange="resizeRoom(+this.value,room.h)">${[12,16,20,24].map(n=>`<option ${n===room.w?'selected':''}>${n}</option>`).join('')}</select></label>
           <label class="field">Filas<select onchange="resizeRoom(room.w,+this.value)">${[10,12,16,20].map(n=>`<option ${n===room.h?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -502,10 +570,10 @@ function setTool(t) {
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
   if ($('#help')) $('#help').textContent = {
     spawn: 'Haz clic en casillas libres para colocar uno o varios Cuarteles Enemigos.',
-    path: 'Mantén presionado el clic (o desliza el dedo) y mueve el cursor para trazar caminos múltiples hacia Tu Cuartel.',
-    hq: 'Haz clic en una casilla libre para colocar o mover Tu Cuartel (destino de todos los caminos).',
+    path: 'Mantén presionado el clic (o desliza el dedo) para trazar caminos y bifurcaciones conectadas a Mi Cuartel.',
+    hq: 'Haz clic en una casilla libre para colocar o mover Mi Cuartel (destino de todos los caminos).',
     air: 'Ruta Aérea: 1) Clic en un cuadro del margen azul. 2) Clic en cuadros interiores. 3) Clic en otro cuadro del margen.',
-    erase: 'Selecciona arriba qué elemento borrar (Camino, Mi Cuartel, Cuartel Enemigo o Todo) y desliza el cursor presionando el clic.',
+    erase: 'Selecciona arriba qué elemento borrar (Camino, Mi Cuartel, Cuartel Enemigo o Todo) y desliza el cursor.',
     inspect: 'Haz clic en un Cuartel Enemigo para configurar hordas, o en Tu Cuartel para cambiar su vida.'
   }[t];
   draw();
@@ -536,6 +604,8 @@ function setupCanvas() {
 
   canvas.onpointerdown = e => {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.cancelable) e.preventDefault();
+
     let { p, clickX, clickY } = getCanvasCoords(e);
     if (p.x < 0 || p.y < 0 || p.x >= room.w || p.y >= room.h) return;
 
@@ -593,7 +663,6 @@ function editCell(p, isInitialClick) {
     return;
   }
 
-  // Herramienta BORRAR con filtro selectivo y deslizamiento del cursor
   if (tool === 'erase') {
     let changed = false;
     if ((eraseFilter === 'all' || eraseFilter === 'spawn') && room.spawns.some(s => eq(p, s))) {
@@ -625,7 +694,6 @@ function editCell(p, isInitialClick) {
     return;
   }
 
-  // Colocar múltiples Cuarteles Enemigos
   if (tool === 'spawn') {
     if (!isInitialClick) return;
     if (eq(p, room.hq) || room.path.some(q => eq(p, q)) || room.spawns.some(s => eq(p, s))) {
@@ -636,7 +704,6 @@ function editCell(p, isInitialClick) {
     return;
   }
 
-  // Colocar Mi Cuartel (destino único al que se conectan los caminos)
   if (tool === 'hq') {
     if (!isInitialClick) return;
     if (room.spawns.some(s => eq(p, s)) || room.path.some(q => eq(p, q))) {
@@ -647,7 +714,6 @@ function editCell(p, isInitialClick) {
     return;
   }
 
-  // Crear Camino dejando presionado el clic y deslizando el cursor
   if (tool === 'path') {
     if (room.spawns.some(s => eq(p, s)) || eq(p, room.hq)) return;
     let exists = room.path.some(q => eq(p, q));
@@ -714,15 +780,27 @@ function saveRoom() {
   if (persist()) { dirty = false; toast('Cuarto guardado correctamente.'); }
 }
 
-function showModal(html) { $('#modal').innerHTML = html; $('#modal').showModal(); }
-function showOrUpdate(h) { $('#modal').innerHTML = h; if (!$('#modal').open) $('#modal').showModal(); }
+function showModal(html) {
+  modalOpenedAt = Date.now();
+  $('#modal').innerHTML = html;
+  $('#modal').showModal();
+}
+function showOrUpdate(h) {
+  modalOpenedAt = Date.now();
+  $('#modal').innerHTML = h;
+  if (!$('#modal').open) $('#modal').showModal();
+}
+function closeModalSafe() {
+  if (Date.now() - modalOpenedAt < 250) return;
+  $('#modal').close();
+}
 
 function configWaves() { window.waveDraft = clone(room); renderWaves(); }
 function renderWaves() {
   let d = window.waveDraft;
   showOrUpdate(`
     <h2>⚙ Cuartel Enemigo: Configurar Hordas (Tanques y Aviones)</h2>
-    <p class="hint">Puedes mezclar <b>Tanques Terrestres</b> y <b>Aviones Enemigos (✈)</b> en cualquier horda. Si tienes varios Cuarteles Enemigos, las tropas se repartirán entre todos los caminos.</p>
+    <p class="hint">Puedes mezclar <b>Tanques Terrestres</b> y <b>Aviones Enemigos (✈)</b>. Cada tanque elegirá cualquiera de las rutas conectadas que van directo hacia Tu Cuartel.</p>
     <div class="row" style="margin-bottom:10px">
       <label class="field" style="margin:0;flex:1">Número de hordas (1 a 15)<input type="number" min="1" max="15" value="${d.waves.length}" onchange="changeWaves(this.value)"></label>
     </div>
@@ -751,14 +829,14 @@ function renderWaves() {
     `).join('')}
     <div class="row">
       <button class="primary" onclick="applyWaves()">Aplicar hordas</button>
-      <button onclick="document.getElementById('modal').close()">Cancelar</button>
+      <button onclick="closeModalSafe()">Cancelar</button>
     </div>
   `);
 }
 function applyWaves() {
   room.waves = waveDraft.waves;
   dirty = true;
-  document.getElementById('modal').close();
+  $('#modal').close();
   if (hasAirEnemies(room) && !isAirPathComplete(room)) {
     tool = 'air';
     toast('Has añadido aviones. Traza ahora la Ruta Aérea (Margen → Centro → Margen).');
@@ -833,7 +911,7 @@ function promptDifficulty(route, origin) {
         </button>`;
       }).join('')}
     </div>
-    <button onclick="document.getElementById('modal').close()">Cancelar</button>
+    <button onclick="closeModalSafe()">Cancelar</button>
   `);
 }
 
@@ -898,21 +976,22 @@ function startGame(route = false, origin = 'editor', diffId = 'medium') {
   if (error) return toast(error);
 
   let diff = DIFFICULTIES[diffId] || DIFFICULTIES.medium;
-  let groundRoutes = getAllGroundRoutes(room);
+  let groundNet = buildGroundNetwork(room);
   let airSpline = isAirPathComplete(room) ? buildSmoothAirSpline(room.airPath) : null;
 
   screen = 'game';
   game = {
     route, origin, diff,
-    groundRoutes,
-    nextRouteIdx: 0,
+    groundNet,
+    nextSpawnIdx: 0,
     airSpline,
     hp: room.hp,
     money: Math.round(room.money * diff.mult),
     wave: -1, enemies: [], towers: [], queue: [],
     spawn: 0, running: false, paused: false, speed: 1,
     kills: 0, effects: [], floaters: [], done: false,
-    selectedTower: null
+    selectedTower: null,
+    buildBrush: null
   };
 
   $('#app').innerHTML = `
@@ -926,20 +1005,61 @@ function startGame(route = false, origin = 'editor', diffId = 'medium') {
   <div class="layout">
     <section class="panel">
       <div class="boardwrap"><canvas id="board" aria-label="Tablero de defensa"></canvas></div>
-      <p class="hint">• Haz clic en <b>cualquier casilla libre</b> para desplegar una torreta (sin pausar la partida).<br>• Haz clic en una <b>torreta colocada</b> para mostrar su <b>flecha verde ▲ de mejora</b> (hasta Nivel 4).<br>• Recuerda: los <b>aviones no se ralentizan con hielo</b> y solo reciben fuego de torretas con alcance aéreo.</p>
+      <div style="margin-top:10px">
+        <div class="row" style="justify-content:space-between">
+          <span class="hint" style="font-weight:700;color:var(--accent)">1. Selecciona tu torreta y 2. Toca una casilla libre:</span>
+          <button id="clearBrushBtn" class="hidden" style="min-height:28px;padding:3px 9px;font-size:12px" onclick="selectBuildBrush(null)">✕ Quitar selección</button>
+        </div>
+        <div id="towerDock" class="dock-bar"></div>
+      </div>
+      <p class="hint" style="margin-top:8px">• También puedes tocar cualquier casilla libre sin preseleccionar para abrir el catálogo completo.<br>• Toca una <b>torreta colocada</b> para mostrar su <b>flecha verde ▲ de mejora</b> (hasta Nivel 4).</p>
     </section>
     <aside class="panel">
       <h3>Centro de Mando</h3>
-      <p id="status">Prepara tus defensas. Puedes construir y mejorar en cualquier momento.</p>
+      <p id="status">Prepara tus defensas. Selecciona tu torreta y colócala en el mapa.</p>
       <button class="primary" style="width:100%;margin-bottom:12px" id="next" onclick="nextWave()">▶ Iniciar Horda 1</button>
       <div id="wavePreview" class="codex-card" style="margin-bottom:12px"></div>
       <div id="result"></div>
     </aside>
   </div>`;
   setupCanvas();
+  renderTowerDock();
   updateWavePreview();
   hud();
   draw();
+}
+
+function selectBuildBrush(typeId) {
+  if (!game) return;
+  game.buildBrush = (game.buildBrush === typeId) ? null : typeId;
+  if (game.buildBrush !== null) {
+    game.selectedTower = null;
+    let spec = TW[game.buildBrush];
+    toast(`Torreta seleccionada: ${spec.name} (${spec.cost} ¤). Toca una casilla libre para colocarla.`);
+  }
+  renderTowerDock();
+  draw();
+}
+
+function renderTowerDock() {
+  if (!game || !$('#towerDock')) return;
+  let clearBtn = $('#clearBrushBtn');
+  if (clearBtn) clearBtn.classList.toggle('hidden', game.buildBrush === null);
+
+  $('#towerDock').innerHTML = room.allowed.map(i => {
+    let spec = TW[i];
+    let isSel = game.buildBrush === i;
+    let canAfford = game.money >= spec.cost;
+    return `
+      <button class="dock-item ${isSel ? 'selected' : ''}" style="opacity:${canAfford ? '1' : '0.45'}" onclick="selectBuildBrush(${i})">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <strong style="font-size:12px;color:${spec.color}">${spec.name.split(' ')[0]}</strong>
+          <span style="font-size:11.5px;font-weight:700;color:var(--accent)">${spec.cost}¤</span>
+        </div>
+        <span style="font-size:10.5px;color:${spec.canAir ? '#38bdf8' : '#fbbf24'}">${spec.canAir ? '✈ Aire/Tierra' : '⛰ Solo Tierra'}</span>
+      </button>
+    `;
+  }).join('');
 }
 
 function updateWavePreview() {
@@ -991,6 +1111,7 @@ function hud() {
     <span class="stat">⚑ Horda: ${Math.max(0, game.wave + 1)} / ${room.waves.length}</span>
     <span class="stat">💥 Destruidos: ${game.kills}</span>
   `;
+  renderTowerDock();
 }
 
 function getEnemyPos(e) {
@@ -998,12 +1119,14 @@ function getEnemyPos(e) {
   if (spec && spec.air && game.airSpline) {
     return getAirPosAtDist(game.airSpline, e.p);
   }
-  let path = game.groundRoutes[e.routeIdx || 0] || game.groundRoutes[0];
-  let i = Math.min(Math.floor(e.p), path.length - 2);
-  let t = Math.min(1, e.p - i);
-  let x = path[i].x + (path[i + 1].x - path[i].x) * t;
-  let y = path[i].y + (path[i + 1].y - path[i].y) * t;
-  let ang = Math.atan2(path[i + 1].y - path[i].y, path[i + 1].x - path[i].x);
+  let r = e.route || [];
+  if (r.length === 0) return { x: 0, y: 0, ang: 0 };
+  let idx = Math.min(r.length - 2, Math.max(0, Math.floor(e.p)));
+  let t = Math.min(1, Math.max(0, e.p - idx));
+  let a = r[idx], b = r[idx + 1] || a;
+  let x = a.x + (b.x - a.x) * t;
+  let y = a.y + (b.y - a.y) * t;
+  let ang = Math.atan2(b.y - a.y, b.x - a.x);
   return { x, y, ang };
 }
 
@@ -1029,12 +1152,13 @@ function handleGameClick(p, clickX, clickY) {
   let g = game;
   if (g.done) return;
 
+  // 1. Verificar clic en flecha de mejora (▲) o vender (✕) de una torreta seleccionada
   if (g.selectedTower) {
     let st = g.selectedTower;
     let cx = st.x + 0.5;
     let cy = st.y + 0.5;
 
-    if (Math.hypot(clickX - cx, clickY - (cy - 0.62)) <= 0.45) {
+    if (Math.hypot(clickX - cx, clickY - (cy - 0.62)) <= 0.48) {
       let stats = getTowerStats(st);
       if (stats.lvl >= 4) {
         toast('Esta torreta ya alcanzó su Nivel Máximo (Nv. 4).');
@@ -1052,7 +1176,7 @@ function handleGameClick(p, clickX, clickY) {
       return;
     }
 
-    if (Math.hypot(clickX - cx, clickY - (cy + 0.62)) <= 0.38) {
+    if (Math.hypot(clickX - cx, clickY - (cy + 0.62)) <= 0.42) {
       let stats = getTowerStats(st);
       g.money += stats.sellValue;
       g.towers = g.towers.filter(t => t !== st);
@@ -1065,9 +1189,12 @@ function handleGameClick(p, clickX, clickY) {
     }
   }
 
+  // 2. Seleccionar torreta existente en el tablero
   let existing = g.towers.find(t => eq(t, p));
   if (existing) {
+    g.buildBrush = null;
     g.selectedTower = (g.selectedTower === existing) ? null : existing;
+    renderTowerDock();
     draw();
     return;
   }
@@ -1080,17 +1207,29 @@ function handleGameClick(p, clickX, clickY) {
     return;
   }
 
+  // 3. Si el jugador ya seleccionó una torreta en la barra inferior (ideal en celular), colocarla aquí
+  if (g.buildBrush !== null) {
+    let spec = TW[g.buildBrush];
+    if (g.money < spec.cost) {
+      toast(`Créditos insuficientes para ${spec.name} (${spec.cost} ¤).`);
+      return;
+    }
+    buildTower(p.x, p.y, g.buildBrush, true);
+    return;
+  }
+
+  // 4. Si no hay torreta preseleccionada, abrir el catálogo con protección táctil anti-clic accidental
   showModal(`
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="margin:0">Construir Torreta (En Vivo)</h2>
+      <h2 style="margin:0">Selecciona tu Torreta</h2>
       <span class="stat" style="color:var(--accent)">¤ ${g.money}</span>
     </div>
-    <p class="hint">La batalla continúa en tiempo real. Elige una torreta para desplegarla en (${p.x + 1}, ${p.y + 1}):</p>
+    <p class="hint">Toca una torreta para colocarla en (${p.x + 1}, ${p.y + 1}):</p>
     <div class="tower-grid">
       ${room.allowed.map(i => {
         let spec = TW[i];
         return `
-        <button class="tower-btn" ${g.money < spec.cost ? 'disabled' : ''} onclick="buildTower(${p.x},${p.y},${i})">
+        <button class="tower-btn" ${g.money < spec.cost ? 'disabled' : ''} onclick="buildTower(${p.x},${p.y},${i},false)">
           <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
             <strong style="color:${spec.color}">${spec.name}</strong>
             <span>${spec.cost} ¤</span>
@@ -1100,18 +1239,22 @@ function handleGameClick(p, clickX, clickY) {
         </button>`;
       }).join('')}
     </div>
-    <button onclick="document.getElementById('modal').close()">Cerrar</button>
+    <button onclick="closeModalSafe()">Cerrar</button>
   `);
 }
 
-function buildTower(x, y, type) {
+function buildTower(x, y, type, fromDock = false) {
+  if (!fromDock && Date.now() - modalOpenedAt < 280) return;
+
   let g = game, c = TW[type].cost;
   if (!g || g.money < c || g.towers.some(t => t.x === x && t.y === y) || isGroundOccupied({ x, y })) return;
   g.money -= c;
   let newTower = { x, y, type, level: 1, cd: 0, angle: 0, recoil: 0 };
   g.towers.push(newTower);
-  g.selectedTower = newTower;
-  $('#modal').close();
+  if (!fromDock) {
+    g.selectedTower = newTower;
+    $('#modal').close();
+  }
   beep(850, .1);
   hud();
   draw();
@@ -1135,12 +1278,21 @@ function step(dt) {
       let type = g.queue.shift();
       let e = EN[type];
       if (e) {
-        let routeIdx = 0;
-        if (!e.air && g.groundRoutes.length > 0) {
-          routeIdx = g.nextRouteIdx % g.groundRoutes.length;
-          g.nextRouteIdx++;
+        if (e.air) {
+          g.enemies.push({ type, p: 0, hp: e.hp, max: e.hp, slowTimer: 0, freezeTimer: 0, burnTimer: 0, poisonTimer: 0 });
+        } else {
+          let spawns = g.groundNet.validSpawns;
+          let startSpawn = spawns[g.nextSpawnIdx % spawns.length];
+          g.nextSpawnIdx++;
+          let route = generateDirectRouteToHq(g.groundNet, startSpawn);
+          g.enemies.push({
+            type,
+            route,
+            p: 0,
+            hp: e.hp, max: e.hp,
+            slowTimer: 0, freezeTimer: 0, burnTimer: 0, poisonTimer: 0
+          });
         }
-        g.enemies.push({ type, routeIdx, p: 0, hp: e.hp, max: e.hp, slowTimer: 0, freezeTimer: 0, burnTimer: 0, poisonTimer: 0 });
       }
       g.spawn = .75;
     }
@@ -1159,7 +1311,6 @@ function step(dt) {
       e.hp = Math.min(e.max, e.hp + spec.regen * dt);
     }
 
-    // Los aviones (spec.air) NO se ven afectados por auras de ralentización ni hielo
     if (!spec.air) {
       let inSlowAura = g.towers.some(t => {
         let st = getTowerStats(t);
@@ -1189,7 +1340,6 @@ function step(dt) {
 
   for (let t of g.towers) {
     let spec = getTowerStats(t);
-    // Filtrar objetivos: si la torreta NO tiene capacidad aérea (canAir: false), ignora aviones
     let targets = g.enemies
       .filter(e => {
         if (e.hp <= 0) return false;
@@ -1197,7 +1347,11 @@ function step(dt) {
         if (eSpec.air && !spec.canAir) return false;
         return Math.hypot(getEnemyPos(e).x - t.x, getEnemyPos(e).y - t.y) <= spec.range;
       })
-      .sort((a, b) => b.p - a.p);
+      .sort((a, b) => {
+        let da = EN[a.type].air ? (g.airSpline ? g.airSpline.totalLen - a.p : 999) : ((a.route?.length || 1) - 1 - a.p);
+        let db = EN[b.type].air ? (g.airSpline ? g.airSpline.totalLen - b.p : 999) : ((b.route?.length || 1) - 1 - b.p);
+        return da - db;
+      });
 
     if (!targets.length) continue;
     let target = targets[0];
@@ -1235,7 +1389,6 @@ function step(dt) {
 
       enemy.hp -= finalDmg;
 
-      // Los aviones NO se congelan ni ralentizan con hielo
       if (!eSpec.air && spec.type === 'ice' && !eSpec.immuneTo.includes('ice')) {
         enemy.freezeTimer = eSpec.weakTo.includes('ice') ? 1.8 : 0.8;
       }
@@ -1272,10 +1425,9 @@ function step(dt) {
   let survivors = [];
   for (let e of g.enemies) {
     let eSpec = EN[e.type];
-    let eRoute = g.groundRoutes[e.routeIdx || 0] || g.groundRoutes[0];
     let reachedEnd = eSpec.air
       ? (!g.airSpline || e.p >= g.airSpline.totalLen)
-      : (e.p >= eRoute.length - 1);
+      : (!e.route || e.p >= e.route.length - 1);
 
     if (e.hp <= 0) {
       let baseReward = 14 + (e.type % 20) * 3;
@@ -1329,7 +1481,7 @@ function finish(win) {
 }
 
 // ============================================================================
-// RENDERIZADO EN CANVAS (SOPORTE PARA MÚLTIPLES CAMINOS CONVERGENTES)
+// RENDERIZADO EN CANVAS
 // ============================================================================
 function fillBox(ctx, x, y, w, h) {
   ctx.fillRect(x, y, w, h);
@@ -1667,7 +1819,7 @@ function draw() {
     }
   }
 
-  // Cuarteles (uno o múltiples Cuarteles Enemigos + Tu Cuartel)
+  // Cuarteles
   function drawBaseBlock(p, color, label, sub) {
     if (!p) return;
     ctx.fillStyle = color;
@@ -1689,6 +1841,20 @@ function draw() {
   drawBaseBlock(room.hq, '#0284c7', '⌂', 'CUARTEL');
 
   if (game) {
+    // Resaltar casillas libres cuando hay una torreta seleccionada en el dock táctil
+    if (game.buildBrush !== null) {
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let y = 0; y < room.h; y++) {
+        for (let x = 0; x < room.w; x++) {
+          let cell = { x, y };
+          if (!isGroundOccupied(cell) && !game.towers.some(t => eq(t, cell))) {
+            ctx.strokeRect(x * S + 4, y * S + 4, S - 8, S - 8);
+          }
+        }
+      }
+    }
+
     for (let t of game.towers) {
       let spec = getTowerStats(t);
       if (t === game.selectedTower || spec.special === 'slow') {
