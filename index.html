@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
 <title>Defensa Entrópica · Tierra y Aire</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#141f32;--tile:#1a2a40;--line:#30415a;--text:#edf4ff;--muted:#9bafc9;--accent:#6ee7b7;--path:#8d7550}
@@ -29,8 +29,8 @@ p{line-height:1.5;color:var(--muted)}
 .cards button{text-align:left;padding:22px;font-size:19px}
 .cards small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
-.boardwrap{position:relative;width:100%;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.boardwrap{position:relative;width:100%;border-radius:15px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);background:var(--bg);-webkit-overflow-scrolling:touch}
+canvas{display:block;width:100%;height:auto;touch-action:pan-x pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .tools button{flex:1 0 auto;font-size:13px;padding:8px 10px}
 .subtools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;align-items:center}
@@ -64,7 +64,27 @@ footer a{color:var(--muted)}
 .dock-bar{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;margin-top:10px;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
 .dock-item{flex:0 0 auto;min-width:128px;text-align:left;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .dock-item.selected{border-color:var(--accent);background:var(--tile);box-shadow:0 0 0 1px var(--accent)}
-@media(max-width:920px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.codex-grid{grid-template-columns:1fr}.diff-cards{grid-template-columns:1fr}}
+
+/* Mejora de cercanía y visibilidad en pantallas de celular */
+@media(max-width:920px){
+  .layout{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .codex-grid{grid-template-columns:1fr}
+  .diff-cards{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  header,main,footer{padding:8px}
+  header{gap:6px}
+  header h1{font-size:19px}
+  header button{padding:6px 9px;min-height:34px;font-size:12.5px}
+  .panel{padding:10px;border-radius:14px;margin-bottom:10px}
+  .stat{padding:5px 8px;font-size:12.5px}
+  .boardwrap.zoomed canvas{
+    width:auto!important;
+    min-width:680px;
+    max-width:none;
+  }
+}
 </style>
 </head>
 <body>
@@ -91,7 +111,7 @@ const $ = s => document.querySelector(s);
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // ============================================================================
-// CONFIGURACIÓN DE DIFICULTAD (ENTRE MÁS DIFÍCIL, MENOS CRÉDITOS)
+// CONFIGURACIÓN DE DIFICULTAD
 // ============================================================================
 const DIFFICULTIES = {
   easy:   { id:'easy',   name:'Fácil',   mult:1.4,  badge:'#4ade80', desc:'140% de créditos iniciales y mayor recompensa por baja.' },
@@ -100,61 +120,63 @@ const DIFFICULTIES = {
 };
 
 // ============================================================================
-// 20 TORRETAS ESPECIALIZADAS (canAir DEFINE SI PUEDEN ATACAR AVIONES)
+// 20 TORRETAS ESPECIALIZADAS:
+// airOnly: true  -> Ataca SOLO AVIONES (no dispara a tanques en tierra)
+// airOnly: false -> Ataca SOLO TANQUES EN TIERRA (no dispara a aviones)
 // ============================================================================
 const TW = [
-  { id:0,  name:'Ametralladora Ligera',   type:'ballistic', canAir:true,  dmg:4,   cd:0.45, range:2.6, cost:40,  color:'#94a3b8', sec:'#475569', desc:'Disparo rápido contra exploradores y cazas ligeros. [Tierra y Aire]' },
-  { id:1,  name:'Cañón Antitanque',       type:'ap',        canAir:false, dmg:18,  cd:1.3,  range:3.0, cost:85,  color:'#38bdf8', sec:'#0284c7', desc:'Proyectil perforante terrestre. Destruye Tanques Blindados. [Solo Tierra]' },
-  { id:2,  name:'Lanzallamas Infernal',   type:'fire',      canAir:false, dmg:5,   cd:0.25, range:2.2, cost:95,  color:'#f97316', sec:'#dc2626', desc:'Fuego continuo rasante. Derrite Tanques Glaciar y Enjambres. [Solo Tierra]' },
-  { id:3,  name:'Torreta Criogénica',     type:'ice',       canAir:false, dmg:1,   cd:0.5,  range:2.8, cost:100, color:'#67e8f9', sec:'#0891b2', desc:'Aura glacial terrestre: ralentiza 55% y apaga Tanques Ígneos. [Solo Tierra]', special:'slow' },
-  { id:4,  name:'Bobina Tesla',           type:'electric',  canAir:false, dmg:12,  cd:0.85, range:2.7, cost:120, color:'#facc15', sec:'#ca8a04', desc:'Arco eléctrico terrestre que sobrecarga Tanques Cibernéticos. [Solo Tierra]' },
-  { id:5,  name:'Mortero Ácido',          type:'acid',      canAir:false, dmg:14,  cd:1.4,  range:3.4, cost:130, color:'#84cc16', sec:'#4d7c0f', desc:'Proyectil parabólico terrestre contra Tanques Titanio. [Solo Tierra]' },
-  { id:6,  name:'Batería Antiaérea',      type:'aa',        canAir:true,  dmg:26,  cd:0.65, range:4.3, cost:110, color:'#fb7185', sec:'#be123c', desc:'Misiles guiados tierra-aire. Letal contra Aviones y Drones. [Tierra y Aire]' },
-  { id:7,  name:'Láser de Plasma',        type:'laser',     canAir:true,  dmg:24,  cd:0.9,  range:3.2, cost:165, color:'#e879f9', sec:'#a21caf', desc:'Haz concentrado. Vaporiza Tanques y Aviones Espectrales. [Tierra y Aire]' },
-  { id:8,  name:'Cañón Sónico',           type:'sonic',     canAir:false, dmg:15,  cd:1.0,  range:2.6, cost:140, color:'#2dd4bf', sec:'#0f766e', desc:'Ondas de choque por suelo contra Tanques Subterráneos. [Solo Tierra]' },
-  { id:9,  name:'Torreta Francotirador',  type:'sniper',    canAir:true,  dmg:55,  cd:2.2,  range:5.2, cost:175, color:'#cbd5e1', sec:'#1e293b', desc:'Alcance extremo. Elimina Artillería y Bombarderos. [Tierra y Aire]' },
-  { id:10, name:'Catapulta Sísmica',      type:'earth',     canAir:false, dmg:28,  cd:1.6,  range:2.9, cost:160, color:'#d97706', sec:'#78350f', desc:'Temblor terrestre que aplasta Tanques Coloso. [Solo Tierra]' },
-  { id:11, name:'Pulso PEM',              type:'emp',       canAir:true,  dmg:10,  cd:1.5,  range:3.0, cost:150, color:'#60a5fa', sec:'#1d4ed8', desc:'Onda electromagnética que anula escudos y aviones sigilosos. [Tierra y Aire]' },
-  { id:12, name:'Lanzacohetes Múltiple',  type:'explosive', canAir:false, dmg:22,  cd:1.5,  range:3.5, cost:185, color:'#ef4444', sec:'#7f1d1d', desc:'Explosión terrestre en área (1.35 casillas). [Solo Tierra]', special:'splash' },
-  { id:13, name:'Prisma Solar',           type:'solar',     canAir:true,  dmg:32,  cd:1.1,  range:3.3, cost:210, color:'#fde047', sec:'#eab308', desc:'Rayo UV de largo alcance. Calcina Vampiros y aeronaves. [Tierra y Aire]' },
-  { id:14, name:'Cañón Gravitatorio',     type:'gravity',   canAir:false, dmg:16,  cd:1.2,  range:2.8, cost:220, color:'#a855f7', sec:'#581c87', desc:'Pozo gravitacional terrestre que frena Tanques Leviatán. [Solo Tierra]', special:'slow' },
-  { id:15, name:'Torreta de Magma',       type:'magma',     canAir:false, dmg:35,  cd:1.3,  range:2.7, cost:240, color:'#ea580c', sec:'#9a3412', desc:'Roca fundida terrestre contra Tanques Criomantes. [Solo Tierra]' },
-  { id:16, name:'Cañón de Antimateria',   type:'void',      canAir:true,  dmg:65,  cd:1.8,  range:3.4, cost:310, color:'#818cf8', sec:'#312e81', desc:'Desintegra materia oscura en tierra y cielo. [Tierra y Aire]' },
-  { id:17, name:'Torreta de Nanobots',    type:'nano',      canAir:false, dmg:18,  cd:0.4,  range:2.9, cost:260, color:'#34d399', sec:'#065f46', desc:'Enjambre terrestre que detiene la regeneración enemiga. [Solo Tierra]' },
-  { id:18, name:'Cañón de Riel (Railgun)',type:'rail',      canAir:true,  dmg:90,  cd:2.4,  range:4.8, cost:350, color:'#38bdf8', sec:'#1e3a8a', desc:'Proyectil hipersónico que perfora Fortalezas y Bombarderos. [Tierra y Aire]' },
-  { id:19, name:'Obelisco Entrópico',     type:'omega',     canAir:true,  dmg:120, cd:2.0,  range:3.6, cost:480, color:'#f43f5e', sec:'#4c0519', desc:'Arma definitiva contra Jefes Apocalipsis y Fortalezas Volantes. [Tierra y Aire]' }
+  { id:0,  name:'Ametralladora Ligera',   type:'ballistic', airOnly:false, dmg:6,   cd:0.42, range:2.9, cost:45,  color:'#94a3b8', sec:'#475569', desc:'Ráfaga rápida terrestre contra exploradores y blindados ligeros. [Solo Tierra]' },
+  { id:1,  name:'Cañón Antitanque',       type:'ap',        airOnly:false, dmg:18,  cd:1.3,  range:3.0, cost:85,  color:'#38bdf8', sec:'#0284c7', desc:'Proyectil perforante terrestre. Destruye Tanques Blindados. [Solo Tierra]' },
+  { id:2,  name:'Lanzallamas Infernal',   type:'fire',      airOnly:false, dmg:5,   cd:0.25, range:2.2, cost:95,  color:'#f97316', sec:'#dc2626', desc:'Fuego continuo rasante. Derrite Tanques Glaciar y Enjambres. [Solo Tierra]' },
+  { id:3,  name:'Torreta Criogénica',     type:'ice',       airOnly:false, dmg:1,   cd:0.5,  range:2.8, cost:100, color:'#67e8f9', sec:'#0891b2', desc:'Aura glacial terrestre: ralentiza 55% y apaga Tanques Ígneos. [Solo Tierra]', special:'slow' },
+  { id:4,  name:'Bobina Tesla',           type:'electric',  airOnly:false, dmg:12,  cd:0.85, range:2.7, cost:120, color:'#facc15', sec:'#ca8a04', desc:'Arco eléctrico terrestre que sobrecarga Tanques Cibernéticos. [Solo Tierra]' },
+  { id:5,  name:'Mortero Ácido',          type:'acid',      airOnly:false, dmg:14,  cd:1.4,  range:3.4, cost:130, color:'#84cc16', sec:'#4d7c0f', desc:'Proyectil parabólico terrestre contra Tanques Titanio. [Solo Tierra]' },
+  { id:6,  name:'Batería Antiaérea',      type:'aa',        airOnly:true,  dmg:28,  cd:0.65, range:4.4, cost:110, color:'#fb7185', sec:'#be123c', desc:'Misiles guiados exclusivos para el cielo. Letal contra Aviones. [Solo Aire]' },
+  { id:7,  name:'Láser de Plasma Aéreo',  type:'laser',     airOnly:true,  dmg:26,  cd:0.85, range:3.5, cost:165, color:'#e879f9', sec:'#a21caf', desc:'Haz concentrado hacia el cielo. Vaporiza Aviones Sigilosos. [Solo Aire]' },
+  { id:8,  name:'Cañón Sónico',           type:'sonic',     airOnly:false, dmg:15,  cd:1.0,  range:2.6, cost:140, color:'#2dd4bf', sec:'#0f766e', desc:'Ondas de choque por suelo contra Tanques Subterráneos. [Solo Tierra]' },
+  { id:9,  name:'Rifle Antiaéreo Pesado', type:'sniper',    airOnly:true,  dmg:58,  cd:2.1,  range:5.2, cost:175, color:'#cbd5e1', sec:'#1e293b', desc:'Alcance extremo hacia las nubes. Derriba Bombarderos Pesados. [Solo Aire]' },
+  { id:10, name:'Catapulta Sísmica',      type:'earth',     airOnly:false, dmg:28,  cd:1.6,  range:2.9, cost:160, color:'#d97706', sec:'#78350f', desc:'Temblor terrestre que aplasta Tanques Coloso. [Solo Tierra]' },
+  { id:11, name:'Pulso PEM Aéreo',        type:'emp',       airOnly:true,  dmg:14,  cd:1.4,  range:3.4, cost:150, color:'#60a5fa', sec:'#1d4ed8', desc:'Onda electromagnética aérea que desactiva Aviones Sigilosos. [Solo Aire]' },
+  { id:12, name:'Lanzacohetes Múltiple',  type:'explosive', airOnly:false, dmg:22,  cd:1.5,  range:3.5, cost:185, color:'#ef4444', sec:'#7f1d1d', desc:'Explosión terrestre en área (1.35 casillas). [Solo Tierra]', special:'splash' },
+  { id:13, name:'Prisma Solar',           type:'solar',     airOnly:true,  dmg:34,  cd:1.05, range:3.6, cost:210, color:'#fde047', sec:'#eab308', desc:'Rayo UV dirigido al cielo. Calcina aeronaves blindadas. [Solo Aire]' },
+  { id:14, name:'Cañón Gravitatorio',     type:'gravity',   airOnly:false, dmg:16,  cd:1.2,  range:2.8, cost:220, color:'#a855f7', sec:'#581c87', desc:'Pozo gravitacional terrestre que frena Tanques Leviatán. [Solo Tierra]', special:'slow' },
+  { id:15, name:'Torreta de Magma',       type:'magma',     airOnly:false, dmg:35,  cd:1.3,  range:2.7, cost:240, color:'#ea580c', sec:'#9a3412', desc:'Roca fundida terrestre contra Tanques Criomantes. [Solo Tierra]' },
+  { id:16, name:'Cañón de Antimateria',   type:'void',      airOnly:true,  dmg:68,  cd:1.75, range:3.6, cost:310, color:'#818cf8', sec:'#312e81', desc:'Desintegra aeronaves pesadas en altitud. [Solo Aire]' },
+  { id:17, name:'Torreta de Nanobots',    type:'nano',      airOnly:false, dmg:18,  cd:0.4,  range:2.9, cost:260, color:'#34d399', sec:'#065f46', desc:'Enjambre terrestre que detiene la regeneración enemiga. [Solo Tierra]' },
+  { id:18, name:'Cañón de Riel Aéreo',    type:'rail',      airOnly:true,  dmg:95,  cd:2.3,  range:4.8, cost:350, color:'#38bdf8', sec:'#1e3a8a', desc:'Proyectil hipersónico vertical que perfora Fortalezas Volantes. [Solo Aire]' },
+  { id:19, name:'Obelisco Entrópico',     type:'omega',     airOnly:true,  dmg:125, cd:1.95, range:3.8, cost:480, color:'#f43f5e', sec:'#4c0519', desc:'Supremacía aérea definitiva contra Fortalezas Volantes. [Solo Aire]' }
 ];
 
 // ============================================================================
 // 20 TANQUES TERRESTRES + 4 AVIONES ENEMIGOS
 // ============================================================================
 const EN = [
-  { id:0,  air:false, name:'Tanque Explorador',     hp:25,  speed:1.55, leak:1,  color:'#94a3b8', turret:'#cbd5e1', weakTo:['ballistic','aa'], immuneTo:[], strict:false, counterName:'Ametralladora Ligera', desc:'Ligero y veloz. Fácil de abatir con fuego rápido.' },
-  { id:1,  air:false, name:'Tanque Blindado',       hp:75,  speed:0.95, leak:2,  color:'#3b82f6', turret:'#1d4ed8', weakTo:['ap','rail'], immuneTo:['ballistic'], strict:false, counterName:'Cañón Antitanque', desc:'Blindaje de acero. Las balas ligeras apenas le rasguñan.' },
-  { id:2,  air:false, name:'Tanque Glaciar',        hp:90,  speed:0.85, leak:3,  color:'#67e8f9', turret:'#cffafe', weakTo:['fire','magma'], immuneTo:['ballistic','ap','ice','laser'], strict:true, counterName:'Lanzallamas Infernal', desc:'Coraza de hielo eterno. ¡Solo FUEGO o MAGMA lo derrite!' },
+  { id:0,  air:false, name:'Tanque Explorador',     hp:25,  speed:1.55, leak:1,  color:'#94a3b8', turret:'#cbd5e1', weakTo:['ballistic','ap','fire'], immuneTo:[], strict:false, counterName:'Ametralladora Ligera / Antitanque', desc:'Ligero y veloz. Atacado por cualquier torreta terrestre.' },
+  { id:1,  air:false, name:'Tanque Blindado',       hp:75,  speed:0.95, leak:2,  color:'#3b82f6', turret:'#1d4ed8', weakTo:['ap'], immuneTo:['ballistic'], strict:false, counterName:'Cañón Antitanque', desc:'Blindaje de acero. El Cañón Antitanque le inflige daño crítico.' },
+  { id:2,  air:false, name:'Tanque Glaciar',        hp:90,  speed:0.85, leak:3,  color:'#67e8f9', turret:'#cffafe', weakTo:['fire','magma'], immuneTo:['ballistic','ap','ice'], strict:true, counterName:'Lanzallamas Infernal', desc:'Coraza de hielo eterno. ¡Solo FUEGO o MAGMA lo derrite!' },
   { id:3,  air:false, name:'Tanque Ígneo',          hp:95,  speed:1.05, leak:3,  color:'#f97316', turret:'#fed7aa', weakTo:['ice','gravity'], immuneTo:['fire','magma'], strict:true, counterName:'Torreta Criogénica', desc:'Envuelto en llamas. Inmune al fuego; solo el HIELO lo apaga.' },
-  { id:4,  air:false, name:'Tanque Aerodeslizador', hp:65,  speed:1.45, leak:2,  color:'#fb7185', turret:'#ffe4e6', weakTo:['aa','sniper'], immuneTo:['earth','acid','fire'], strict:true, counterName:'Batería Antiaérea', desc:'Flota sobre el camino esquivando ataques terrestres.' },
-  { id:5,  air:false, name:'Tanque Cibernético',    hp:110, speed:1.00, leak:3,  color:'#facc15', turret:'#fef08a', weakTo:['electric','emp'], immuneTo:['acid'], strict:false, counterName:'Bobina Tesla / PEM', desc:'Circuitos expuestos. Vulnerable a electricidad y pulsos PEM.' },
+  { id:4,  air:false, name:'Tanque Aerodeslizador', hp:65,  speed:1.45, leak:2,  color:'#fb7185', turret:'#ffe4e6', weakTo:['sonic','electric'], immuneTo:['earth','acid','fire'], strict:true, counterName:'Cañón Sónico / Tesla', desc:'Flota sobre el camino esquivando ataques sísmicos y ácidos.' },
+  { id:5,  air:false, name:'Tanque Cibernético',    hp:110, speed:1.00, leak:3,  color:'#facc15', turret:'#fef08a', weakTo:['electric'], immuneTo:['acid'], strict:false, counterName:'Bobina Tesla', desc:'Circuitos expuestos. Vulnerable a descargas eléctricas.' },
   { id:6,  air:false, name:'Tanque de Titanio',     hp:160, speed:0.75, leak:4,  color:'#84cc16', turret:'#d9f99d', weakTo:['acid','magma'], immuneTo:['ballistic','ap'], strict:true, counterName:'Mortero Ácido', desc:'Aleación impenetrable. Necesita ÁCIDO para disolver su casco.' },
-  { id:7,  air:false, name:'Tanque Espectral',      hp:85,  speed:1.25, leak:3,  color:'#e879f9', turret:'#f5d0fe', weakTo:['laser','void'], immuneTo:['ballistic','ap','explosive'], strict:true, counterName:'Láser de Plasma', desc:'Fase etérea: los proyectiles físicos lo atraviesan.' },
-  { id:8,  air:false, name:'Tanque Subterráneo',    hp:120, speed:1.10, leak:3,  color:'#2dd4bf', turret:'#99f6e4', weakTo:['sonic','earth'], immuneTo:['sniper','laser'], strict:true, counterName:'Cañón Sónico', desc:'Avanza semienterrado. Solo ondas SÓNICAS o SÍSMICAS lo alcanzan.' },
-  { id:9,  air:false, name:'Tanque Artillería',     hp:100, speed:0.80, leak:4,  color:'#64748b', turret:'#f8fafc', weakTo:['sniper','rail'], immuneTo:['fire','ice'], strict:false, counterName:'Torreta Francotirador', desc:'Blindaje frontal pesado, vulnerable a disparos de precisión.' },
+  { id:7,  air:false, name:'Tanque Espectral',      hp:85,  speed:1.25, leak:3,  color:'#e879f9', turret:'#f5d0fe', weakTo:['electric','gravity'], immuneTo:['ballistic','ap','explosive'], strict:true, counterName:'Bobina Tesla / Gravitatorio', desc:'Fase etérea terrestre: inmune a proyectiles sólidos.' },
+  { id:8,  air:false, name:'Tanque Subterráneo',    hp:120, speed:1.10, leak:3,  color:'#2dd4bf', turret:'#99f6e4', weakTo:['sonic','earth'], immuneTo:['ice'], strict:true, counterName:'Cañón Sónico', desc:'Avanza semienterrado. Solo ondas SÓNICAS o SÍSMICAS lo alcanzan.' },
+  { id:9,  air:false, name:'Tanque Artillería',     hp:100, speed:0.80, leak:4,  color:'#64748b', turret:'#f8fafc', weakTo:['ap','explosive'], immuneTo:['fire','ice'], strict:false, counterName:'Cañón Antitanque / Cohetes', desc:'Blindaje frontal pesado, vulnerable a perforación y explosivos.' },
   { id:10, air:false, name:'Tanque Coloso',         hp:280, speed:0.55, leak:6,  color:'#d97706', turret:'#fde68a', weakTo:['earth','explosive'], immuneTo:['ballistic'], strict:false, counterName:'Catapulta Sísmica', desc:'Gigante lento de gran tonelaje. Vulnerable a impactos sísmicos.' },
-  { id:11, air:false, name:'Tanque Escudo PEM',     hp:135, speed:1.00, leak:4,  color:'#60a5fa', turret:'#dbeafe', weakTo:['emp','electric'], immuneTo:['laser','plasma','solar'], strict:true, counterName:'Pulso PEM', desc:'Escudo deflector de energía. Un Pulso PEM desactiva su barrera.' },
-  { id:12, air:false, name:'Tanque Enjambre',       hp:70,  speed:1.50, leak:2,  color:'#ef4444', turret:'#fecaca', weakTo:['explosive','fire'], immuneTo:['sniper'], strict:false, counterName:'Lanzacohetes Múltiple', desc:'Múltiples micro-unidades blindadas. Vulnerable a explosiones.' },
-  { id:13, air:false, name:'Tanque Vampiro',        hp:150, speed:1.05, leak:4,  color:'#fde047', turret:'#fef9c3', weakTo:['solar','fire'], immuneTo:['void','acid'], strict:false, counterName:'Prisma Solar', desc:'Absorbe energía oscura. La luz UV del Prisma Solar lo calcina.' },
-  { id:14, air:false, name:'Tanque Leviatán',       hp:340, speed:0.50, leak:8,  color:'#a855f7', turret:'#e9d5ff', weakTo:['gravity','omega'], immuneTo:['ice'], strict:false, counterName:'Cañón Gravitatorio', desc:'Inmune al hielo por su masa. Solo la gravedad extrema lo frena.' },
-  { id:15, air:false, name:'Tanque Criomante Jefe', hp:260, speed:0.65, leak:6,  color:'#06b6d4', turret:'#ffffff', weakTo:['magma','fire'], immuneTo:['ice','ap','ballistic'], strict:true, counterName:'Torreta de Magma', desc:'Genera ventiscas a su alrededor. Requiere Magma fundido.' },
-  { id:16, air:false, name:'Tanque del Vacío',      hp:240, speed:0.90, leak:6,  color:'#4f46e5', turret:'#c7d2fe', weakTo:['void','omega'], immuneTo:['laser','solar','electric'], strict:true, counterName:'Cañón de Antimateria', desc:'Absorbe toda radiación. Solo la Antimateria lo desestabiliza.' },
+  { id:11, air:false, name:'Tanque Escudo PEM',     hp:135, speed:1.00, leak:4,  color:'#60a5fa', turret:'#dbeafe', weakTo:['electric','sonic'], immuneTo:['fire','magma'], strict:true, counterName:'Bobina Tesla / Sónico', desc:'Escudo deflector térmico. Vulnerable a electricidad y sonido.' },
+  { id:12, air:false, name:'Tanque Enjambre',       hp:70,  speed:1.50, leak:2,  color:'#ef4444', turret:'#fecaca', weakTo:['explosive','fire'], immuneTo:['ap'], strict:false, counterName:'Lanzacohetes Múltiple', desc:'Múltiples micro-unidades blindadas. Vulnerable a explosiones.' },
+  { id:13, air:false, name:'Tanque Vampiro',        hp:150, speed:1.05, leak:4,  color:'#fde047', turret:'#fef9c3', weakTo:['fire','magma'], immuneTo:['acid'], strict:false, counterName:'Lanzallamas / Magma', desc:'Absorbe corrosión. El fuego intenso lo calcina rápidamente.' },
+  { id:14, air:false, name:'Tanque Leviatán',       hp:340, speed:0.50, leak:8,  color:'#a855f7', turret:'#e9d5ff', weakTo:['gravity','earth'], immuneTo:['ice'], strict:false, counterName:'Cañón Gravitatorio', desc:'Inmune al hielo por su masa. Solo la gravedad extrema lo frena.' },
+  { id:15, air:false, name:'Tanque Criomante Jefe', hp:260, speed:0.65, leak:6,  color:'#06b6d4', turret:'#ffffff', weakTo:['magma','fire'], immuneTo:['ice','ballistic','ap'], strict:true, counterName:'Torreta de Magma', desc:'Genera ventiscas a su alrededor. Requiere Magma fundido.' },
+  { id:16, air:false, name:'Tanque del Vacío',      hp:240, speed:0.90, leak:6,  color:'#4f46e5', turret:'#c7d2fe', weakTo:['gravity','nano'], immuneTo:['electric','fire'], strict:true, counterName:'Gravitatorio / Nanobots', desc:'Absorbe energía térmica y eléctrica. Vulnerable a gravedad y nanobots.' },
   { id:17, air:false, name:'Tanque Regenerativo',   hp:190, speed:0.95, leak:5,  color:'#10b981', turret:'#a7f3d0', weakTo:['nano','acid'], immuneTo:[], strict:false, counterName:'Torreta de Nanobots', desc:'Repara su casco cada segundo. Los Nanobots detienen su curación.', regen:8 },
-  { id:18, air:false, name:'Tanque Fortaleza',      hp:450, speed:0.45, leak:10, color:'#1e3a8a', turret:'#93c5fd', weakTo:['rail','ap'], immuneTo:['ballistic','explosive'], strict:true, counterName:'Cañón de Riel', desc:'Búnker móvil superpesado. Solo un Railgun perfora su frontal.' },
-  { id:19, air:false, name:'Tanque Apocalipsis',    hp:850, speed:0.42, leak:20, color:'#be123c', turret:'#fda4af', weakTo:['omega','void','rail'], immuneTo:['ballistic','ice'], strict:false, counterName:'Obelisco Entrópico', desc:'Jefe final blindado. Requiere todo tu arsenal y el Obelisco.' },
+  { id:18, air:false, name:'Tanque Fortaleza',      hp:450, speed:0.45, leak:10, color:'#1e3a8a', turret:'#93c5fd', weakTo:['ap','acid','magma'], immuneTo:['ballistic','explosive'], strict:false, counterName:'Antitanque / Ácido / Magma', desc:'Búnker móvil superpesado terrestre.' },
+  { id:19, air:false, name:'Tanque Apocalipsis',    hp:850, speed:0.42, leak:20, color:'#be123c', turret:'#fda4af', weakTo:['magma','nano','gravity'], immuneTo:['ballistic','ice'], strict:false, counterName:'Magma / Nanobots / Gravitatorio', desc:'Jefe terrestre final blindado.' },
 
-  // 4 Aviones Enemigos (Inmunes al hielo y solo atacables por torretas con canAir: true)
-  { id:20, air:true,  name:'✈ Avión Caza Veloz',    hp:55,  speed:2.00, leak:3,  color:'#f43f5e', turret:'#ffe4e6', weakTo:['aa','ballistic','sniper'], immuneTo:['ice','earth','fire','acid'], strict:true, counterName:'Batería Antiaérea', desc:'Aeronave supersónica inmune al hielo. Solo torretas antiaéreas o de largo alcance la alcanzan.' },
-  { id:21, air:true,  name:'✈ Bombardero Pesado',   hp:165, speed:1.25, leak:6,  color:'#fb923c', turret:'#ffedd5', weakTo:['aa','rail','sniper'], immuneTo:['ice','earth','fire','sonic'], strict:true, counterName:'Batería Antiaérea / Railgun', desc:'Avión blindado inmune al hielo. Ignora torretas exclusivamente terrestres.' },
-  { id:22, air:true,  name:'✈ Avión Sigiloso',      hp:110, speed:1.65, leak:5,  color:'#c084fc', turret:'#f3e8ff', weakTo:['laser','aa','emp'], immuneTo:['ice','ballistic','earth','explosive'], strict:true, counterName:'Láser de Plasma / Antiaérea', desc:'Aeronave furtiva inmune al hielo, vulnerable a láser, PEM y misiles antiaéreos.' },
-  { id:23, air:true,  name:'✈ Fortaleza Volante',   hp:390, speed:0.95, leak:12, color:'#38bdf8', turret:'#e0f2fe', weakTo:['aa','omega','rail'], immuneTo:['ice','earth','fire','acid','sonic'], strict:true, counterName:'Batería Antiaérea / Obelisco', desc:'Crucero aéreo gigante inmune al hielo. Requiere fuego antiaéreo concentrado.' }
+  // 4 Aviones Enemigos (Solo atacables por torretas con airOnly: true)
+  { id:20, air:true,  name:'✈ Avión Caza Veloz',    hp:55,  speed:2.00, leak:3,  color:'#f43f5e', turret:'#ffe4e6', weakTo:['aa','sniper'], immuneTo:[], strict:true, counterName:'Batería Antiaérea', desc:'Aeronave supersónica. Solo torretas antiaéreas pueden atacarla.' },
+  { id:21, air:true,  name:'✈ Bombardero Pesado',   hp:165, speed:1.25, leak:6,  color:'#fb923c', turret:'#ffedd5', weakTo:['aa','rail','sniper'], immuneTo:[], strict:true, counterName:'Batería Antiaérea / Railgun', desc:'Avión blindado de gran altitud.' },
+  { id:22, air:true,  name:'✈ Avión Sigiloso',      hp:110, speed:1.65, leak:5,  color:'#c084fc', turret:'#f3e8ff', weakTo:['laser','aa','emp'], immuneTo:[], strict:true, counterName:'Láser de Plasma / Pulso PEM', desc:'Aeronave furtiva vulnerable a láser aéreo, PEM y misiles antiaéreos.' },
+  { id:23, air:true,  name:'✈ Fortaleza Volante',   hp:390, speed:0.95, leak:12, color:'#38bdf8', turret:'#e0f2fe', weakTo:['aa','omega','rail'], immuneTo:[], strict:true, counterName:'Obelisco Entrópico / Railgun', desc:'Crucero aéreo gigante. Requiere fuego antiaéreo pesado.' }
 ];
 
 let db;
@@ -165,7 +187,62 @@ db.wins ??= [];
 let room, tool = 'path', eraseFilter = 'all', screen = 'home', game = null, canvas, ctx, routeIndex = -1, soundOn = true, audio, dirty = false, showLabels = true;
 let isDragging = false, lastDragCell = null;
 let modalOpenedAt = 0;
+let hoverCell = null;      // Casilla actual bajo el cursor/dedo
+let shiftTurboActive = false;
+let mobileZoomed = window.innerWidth <= 768;
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ============================================================================
+// CONTROL DE TECLA SHIFT (MANTENER PRESIONADO = x2, SOLTAR = x1)
+// ============================================================================
+window.addEventListener('keydown', e => {
+  if (e.key === 'Shift' && game && !game.done && !shiftTurboActive) {
+    shiftTurboActive = true;
+    game.speed = 2;
+    let btn = $('#speedBtn');
+    if (btn) {
+      btn.textContent = '2× (Shift)';
+      btn.classList.add('active');
+    }
+  }
+});
+
+window.addEventListener('keyup', e => {
+  if (e.key === 'Shift' && shiftTurboActive) {
+    shiftTurboActive = false;
+    if (game) {
+      game.speed = 1;
+      let btn = $('#speedBtn');
+      if (btn) {
+        btn.textContent = '1×';
+        btn.classList.remove('active');
+      }
+    }
+  }
+});
+
+window.addEventListener('blur', () => {
+  if (shiftTurboActive) {
+    shiftTurboActive = false;
+    if (game) {
+      game.speed = 1;
+      let btn = $('#speedBtn');
+      if (btn) {
+        btn.textContent = '1×';
+        btn.classList.remove('active');
+      }
+    }
+  }
+});
+
+function toggleMobileZoom() {
+  mobileZoomed = !mobileZoomed;
+  let wrap = document.querySelector('.boardwrap');
+  if (wrap) wrap.classList.toggle('zoomed', mobileZoomed);
+  let btn = $('#zoomBtn');
+  if (btn) btn.textContent = mobileZoomed ? '🔍 Vista: Cerca' : '🔍 Vista: Completa';
+}
 
 function persist() {
   try { localStorage.setItem('defensa-entropica-v5', JSON.stringify(db)); return true; }
@@ -238,7 +315,7 @@ function fresh() {
 
 function nav(s) {
   if (screen === 'editor' && dirty && !confirm('Hay cambios sin guardar. ¿Salir del editor?')) return;
-  game = null; screen = s; dirty = false;
+  game = null; screen = s; dirty = false; hoverCell = null;
   if (s === 'home') home(); else list(s);
 }
 
@@ -246,11 +323,11 @@ function home() {
   screen = 'home';
   $('#app').innerHTML = `
   <section class="hero">
-    <div class="eyebrow">20 TANQUES · 4 AVIONES · 20 TORRETAS MEJORABLES</div>
+    <div class="eyebrow">20 TANQUES · 4 AVIONES · TORRETAS DE TIERRA Y DE AIRE</div>
     <h2>Defensa total.<br>Tierra y cielo.</h2>
-    <p>Diseña múltiples caminos y bifurcaciones conectadas hacia tu cuartel, elige tu nivel de dificultad y defiende el sector contra tanques blindados y escuadrones aéreos.</p>
+    <p>Combina torretas terrestres contra tanques y torretas antiaéreas exclusivas para el cielo. Mantén <b>Shift</b> para acelerar a <b>2×</b>.</p>
     <div class="cards">
-      <button onclick="newRoom()">＋ Crear mapa<small>Traza caminos múltiples deslizando el cursor y rutas aéreas</small></button>
+      <button onclick="newRoom()">＋ Crear mapa<small>Traza caminos múltiples y rutas aéreas</small></button>
       <button onclick="nav('route')">⚑ Campaña y ruta<small>Ordena tus cuartos y juega la campaña</small></button>
       <button onclick="nav('saved')">▦ Cuartos guardados<small>Continúa editando tus diseños</small></button>
     </div>
@@ -272,22 +349,18 @@ function home() {
 function buildDemoRoom() {
   let r = fresh();
   r.name = 'Frente Ramificado Tierra y Aire';
-  r.money = 800;
+  r.money = 850;
   r.spawns = [
     { x: 1, y: 2 },
     { x: 1, y: 9 }
   ];
   r.path = [
-    // Rama Norte
     ...Array.from({ length: 7 }, (_, i) => ({ x: i + 2, y: 2 })),
     { x: 8, y: 3 }, { x: 8, y: 4 }, { x: 8, y: 5 }, { x: 8, y: 6 },
-    // Rama Sur
     ...Array.from({ length: 7 }, (_, i) => ({ x: i + 2, y: 9 })),
     { x: 8, y: 8 }, { x: 8, y: 7 },
-    // Bifurcación Central alternativa hacia el cuartel
     { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 },
     { x: 11, y: 5 }, { x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 14, y: 5 },
-    // Tramo principal hacia Tu Cuartel
     { x: 9, y: 6 }, { x: 10, y: 6 }, { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 }
   ];
   r.hq = { x: 14, y: 6 };
@@ -313,7 +386,7 @@ function newRoom() { room = fresh(); dirty = false; editor(); }
 function openCodex() {
   showModal(`
     <h2>📖 Enciclopedia Táctica: 20 Tanques, 4 Aviones y 20 Torretas</h2>
-    <p class="hint">Usa el <b>Counter</b> adecuado para infligir daño crítico (x2.5). Los <b>Aviones</b> son inmunes al hielo y solo pueden ser atacados por torretas marcadas con <b>✈ Tierra y Aire</b>.</p>
+    <p class="hint">Las torretas marcadas con <b>✈ Solo Aire</b> atacan únicamente aeronaves (ignoran tanques). Las marcadas con <b>⛰ Solo Tierra</b> atacan únicamente tanques en suelo.</p>
     <h3>🛡 20 Tanques y 4 Aviones Enemigos</h3>
     <div class="codex-grid" style="margin-bottom:18px">
       ${EN.map((e, i) => `
@@ -333,7 +406,7 @@ function openCodex() {
         <div class="codex-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
             <strong style="color:${t.color}">${i + 1}. ${t.name}</strong>
-            <span class="tag" style="color:${t.canAir ? '#38bdf8' : '#fbbf24'}">${t.canAir ? '✈ Tierra y Aire' : '⛰ Solo Tierra'}</span>
+            <span class="tag" style="color:${t.airOnly ? '#38bdf8' : '#fbbf24'}">${t.airOnly ? '✈ Solo Aire' : '⛰ Solo Tierra'}</span>
           </div>
           <p style="margin:5px 0;font-size:12px">${t.desc}</p>
           <div style="font-size:11.5px;color:var(--muted)">Costo: ${t.cost} ¤ · Daño: ${t.dmg} · Cadencia: ${t.cd}s · Rango: ${t.range}</div>
@@ -345,7 +418,7 @@ function openCodex() {
 }
 
 // ============================================================================
-// GRAFO DE CAMINOS DIRECTOS HACIA TU CUARTEL (SIN RETROCESO NI DESVÍO A OTROS SPAWNS)
+// GRAFO DE CAMINOS DIRECTOS HACIA TU CUARTEL
 // ============================================================================
 const eq = (a, b) => a && b && a.x === b.x && a.y === b.y;
 const isBorder = (p, w, h) => p.x === 0 || p.y === 0 || p.x === w - 1 || p.y === h - 1;
@@ -369,8 +442,6 @@ function buildGroundNetwork(r) {
   walkable.set(key(r.hq), { x: r.hq.x, y: r.hq.y });
   r.spawns.forEach(s => walkable.set(key(s), { x: s.x, y: s.y }));
 
-  // BFS inverso desde Tu Cuartel (r.hq) calculando distancia exacta hacia Tu Cuartel.
-  // Los demás Cuarteles Enemigos solo se consideran como punto de partida (no como casilla de paso entre rutas).
   const distToHq = new Map();
   const hqKey = key(r.hq);
   distToHq.set(hqKey, 0);
@@ -380,7 +451,7 @@ function buildGroundNetwork(r) {
   while (queue.length > 0) {
     let curr = queue.shift();
     let ck = key(curr);
-    if (spawnKeys.has(ck)) continue; // No atravesar un cuartel enemigo para llegar a otro
+    if (spawnKeys.has(ck)) continue;
     let d = distToHq.get(ck);
     for (let dir of dirs) {
       let nx = curr.x + dir.x, ny = curr.y + dir.y;
@@ -402,8 +473,6 @@ function buildGroundNetwork(r) {
   return { walkable, distToHq, validSpawns, spawnKeys, hq: { x: r.hq.x, y: r.hq.y } };
 }
 
-// Genera una ruta aleatoria completa desde el spawn hasta Tu Cuartel,
-// asegurando que cada paso avance estrictamente hacia Tu Cuartel y nunca repita casillas ni entre a otros spawns.
 function generateDirectRouteToHq(net, startSpawn) {
   const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
   const visited = new Set([`${startSpawn.x},${startSpawn.y}`]);
@@ -418,16 +487,13 @@ function generateDirectRouteToHq(net, startSpawn) {
       let nx = curr.x + d.x, ny = curr.y + d.y;
       let nk = `${nx},${ny}`;
       if (!net.distToHq.has(nk) || visited.has(nk)) continue;
-      // Nunca entrar a otro Cuartel Enemigo
       if (net.spawnKeys.has(nk)) continue;
       let nd = net.distToHq.get(nk);
-      // Permitir pasos que acortan distancia al cuartel o rodeos laterales que siguen conectados sin retroceder
       if (nd <= currDist + 1) {
         candidates.push({ x: nx, y: ny, key: nk, dist: nd });
       }
     }
 
-    // Mezclar aleatoriamente priorizando los pasos que acercan directamente al cuartel
     candidates.sort((a, b) => (a.dist - b.dist) + (Math.random() - 0.5) * 1.4);
 
     for (let next of candidates) {
@@ -442,7 +508,6 @@ function generateDirectRouteToHq(net, startSpawn) {
 
   if (dfs(startSpawn)) return route;
 
-  // Respaldo garantizado por gradiente estricto hacia Tu Cuartel
   let fallback = [{ x: startSpawn.x, y: startSpawn.y }];
   let curr = { x: startSpawn.x, y: startSpawn.y };
   let guard = 0;
@@ -479,16 +544,16 @@ function valid(r) {
 }
 
 // ============================================================================
-// EDITOR DE MAPAS (ARRASTRE CONTINUO PARA CAMINO Y BORRADO SELECTIVO)
+// EDITOR DE MAPAS
 // ============================================================================
 function editor() {
   normalizeRoom(room);
-  game = null; screen = 'editor';
+  game = null; screen = 'editor'; hoverCell = null;
   let needAir = hasAirEnemies(room);
   let airDone = isAirPathComplete(room);
 
   $('#app').innerHTML = `
-  <div class="row" style="margin-bottom:14px">
+  <div class="row" style="margin-bottom:12px">
     <button onclick="nav('home')">← Inicio</button>
     <input aria-label="Nombre del cuarto" id="name" style="flex:1;min-width:140px" maxlength="60" value="${esc(room.name)}" oninput="room.name=this.value;dirty=true">
     <button onclick="saveRoom()">💾 Guardar</button>
@@ -519,7 +584,7 @@ function editor() {
           ].map(([fid, fname]) => `<button class="${eraseFilter === fid ? 'active' : ''}" onclick="setEraseFilter('${fid}')">${fname}</button>`).join('')}
         </div>
       ` : ''}
-      <div class="boardwrap"><canvas id="board" aria-label="Tablero del editor"></canvas></div>
+      <div class="boardwrap ${mobileZoomed ? 'zoomed' : ''}"><canvas id="board" aria-label="Tablero del editor"></canvas></div>
       <p id="help" class="hint"></p>
       <div class="row">
         <button class="primary" onclick="configWaves()">⚙ Configurar Hordas (Tanques y Aviones)</button>
@@ -530,7 +595,6 @@ function editor() {
     <aside>
       <section class="panel">
         <h3>Reglas del cuarto</h3>
-        <p class="hint" style="color:var(--accent)">✔ Crea <b>caminos ramificados o múltiples</b> conectados a Mi Cuartel: cada tanque elegirá una ruta directa hacia Tu Cuartel sin retroceder.</p>
         <div class="two">
           <label class="field">Columnas<select onchange="resizeRoom(+this.value,room.h)">${[12,16,20,24].map(n=>`<option ${n===room.w?'selected':''}>${n}</option>`).join('')}</select></label>
           <label class="field">Filas<select onchange="resizeRoom(room.w,+this.value)">${[10,12,16,20].map(n=>`<option ${n===room.h?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -544,7 +608,7 @@ function editor() {
           <button style="min-height:28px;padding:4px 8px;font-size:12px" onclick="room.allowed=TW.map((_,i)=>i);dirty=true;editor()">Todas</button>
         </div>
         <div class="scroll-box">
-          ${TW.map((t,i)=>`<label class="row hint" style="margin:5px 0"><input style="width:auto" type="checkbox" ${room.allowed.includes(i)?'checked':''} onchange="toggleTower(${i},this.checked)"><span style="color:${t.color};font-weight:700">${t.name}</span> <span style="font-size:10.5px;color:${t.canAir?'#38bdf8':'#fbbf24'}">[${t.canAir?'Aire/Tierra':'Tierra'}]</span></label>`).join('')}
+          ${TW.map((t,i)=>`<label class="row hint" style="margin:5px 0"><input style="width:auto" type="checkbox" ${room.allowed.includes(i)?'checked':''} onchange="toggleTower(${i},this.checked)"><span style="color:${t.color};font-weight:700">${t.name}</span> <span style="font-size:10.5px;color:${t.airOnly?'#38bdf8':'#fbbf24'}">[${t.airOnly?'Solo Aire':'Solo Tierra'}]</span></label>`).join('')}
         </div>
       </section>
     </aside>
@@ -571,9 +635,9 @@ function setTool(t) {
   if ($('#help')) $('#help').textContent = {
     spawn: 'Haz clic en casillas libres para colocar uno o varios Cuarteles Enemigos.',
     path: 'Mantén presionado el clic (o desliza el dedo) para trazar caminos y bifurcaciones conectadas a Mi Cuartel.',
-    hq: 'Haz clic en una casilla libre para colocar o mover Mi Cuartel (destino de todos los caminos).',
-    air: 'Ruta Aérea: 1) Clic en un cuadro del margen azul. 2) Clic en cuadros interiores. 3) Clic en otro cuadro del margen.',
-    erase: 'Selecciona arriba qué elemento borrar (Camino, Mi Cuartel, Cuartel Enemigo o Todo) y desliza el cursor.',
+    hq: 'Haz clic en una casilla libre para colocar o mover Mi Cuartel.',
+    air: 'Ruta Aérea: 1) Clic en margen azul. 2) Clic en cuadros interiores. 3) Clic en otro cuadro del margen.',
+    erase: 'Selecciona arriba qué elemento borrar y desliza el cursor.',
     inspect: 'Haz clic en un Cuartel Enemigo para configurar hordas, o en Tu Cuartel para cambiar su vida.'
   }[t];
   draw();
@@ -601,13 +665,17 @@ function setupCanvas() {
   canvas.height = room.h * 56;
   isDragging = false;
   lastDragCell = null;
+  hoverCell = null;
+
+  canvas.style.touchAction = game ? 'manipulation' : 'none';
 
   canvas.onpointerdown = e => {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-    if (e.cancelable) e.preventDefault();
 
     let { p, clickX, clickY } = getCanvasCoords(e);
     if (p.x < 0 || p.y < 0 || p.x >= room.w || p.y >= room.h) return;
+
+    hoverCell = { x: p.x, y: p.y };
 
     if (game) {
       beep(320, .025);
@@ -615,6 +683,7 @@ function setupCanvas() {
       return;
     }
 
+    if (e.cancelable) e.preventDefault();
     isDragging = true;
     lastDragCell = p;
     if (canvas.setPointerCapture && e.pointerId !== undefined) {
@@ -625,14 +694,29 @@ function setupCanvas() {
   };
 
   canvas.onpointermove = e => {
+    let { p } = getCanvasCoords(e);
+    if (p.x >= 0 && p.y >= 0 && p.x < room.w && p.y < room.h) {
+      if (!hoverCell || !eq(hoverCell, p)) {
+        hoverCell = { x: p.x, y: p.y };
+        if (!game) draw();
+      }
+    } else if (hoverCell) {
+      hoverCell = null;
+      if (!game) draw();
+    }
+
     if (!isDragging || game) return;
     if (tool !== 'path' && tool !== 'erase') return;
-    let { p } = getCanvasCoords(e);
     if (p.x < 0 || p.y < 0 || p.x >= room.w || p.y >= room.h) return;
     if (!lastDragCell || !eq(p, lastDragCell)) {
       lastDragCell = p;
       editCell(p, false);
     }
+  };
+
+  canvas.onpointerleave = () => {
+    hoverCell = null;
+    if (!game) draw();
   };
 
   const stopDrag = e => {
@@ -800,7 +884,7 @@ function renderWaves() {
   let d = window.waveDraft;
   showOrUpdate(`
     <h2>⚙ Cuartel Enemigo: Configurar Hordas (Tanques y Aviones)</h2>
-    <p class="hint">Puedes mezclar <b>Tanques Terrestres</b> y <b>Aviones Enemigos (✈)</b>. Cada tanque elegirá cualquiera de las rutas conectadas que van directo hacia Tu Cuartel.</p>
+    <p class="hint">Puedes mezclar <b>Tanques Terrestres</b> y <b>Aviones Enemigos (✈)</b>.</p>
     <div class="row" style="margin-bottom:10px">
       <label class="field" style="margin:0;flex:1">Número de hordas (1 a 15)<input type="number" min="1" max="15" value="${d.waves.length}" onchange="changeWaves(this.value)"></label>
     </div>
@@ -810,7 +894,7 @@ function renderWaves() {
         ${w.map((g, j) => `
           <div class="group">
             <select onchange="waveDraft.waves[${i}][${j}].type=+this.value">
-              <optgroup label="✈️ Aviones Enemigos (Inmunes al hielo · Ruta Aérea)">
+              <optgroup label="✈️ Aviones Enemigos (Ruta Aérea)">
                 ${EN.filter(e => e.air).map(e => `<option value="${e.id}" ${g.type === e.id ? 'selected' : ''}>${e.name} (Counter: ${e.counterName})</option>`).join('')}
               </optgroup>
               <optgroup label="🛡️ Tanques Terrestres (20 tipos)">
@@ -891,7 +975,7 @@ async function importAll(input) {
 }
 
 // ============================================================================
-// SELECTOR DE DIFICULTAD (FÁCIL, MEDIO, DIFÍCIL)
+// SELECTOR DE DIFICULTAD
 // ============================================================================
 function promptDifficulty(route, origin) {
   let error = valid(room);
@@ -978,6 +1062,7 @@ function startGame(route = false, origin = 'editor', diffId = 'medium') {
   let diff = DIFFICULTIES[diffId] || DIFFICULTIES.medium;
   let groundNet = buildGroundNetwork(room);
   let airSpline = isAirPathComplete(room) ? buildSmoothAirSpline(room.airPath) : null;
+  shiftTurboActive = false;
 
   screen = 'game';
   game = {
@@ -995,30 +1080,31 @@ function startGame(route = false, origin = 'editor', diffId = 'medium') {
   };
 
   $('#app').innerHTML = `
-  <div class="row" style="margin-bottom:12px">
+  <div class="row" style="margin-bottom:10px">
     <button onclick="exitGame()">← ${origin === 'editor' ? 'Editor' : 'Salir'}</button>
-    <h2 style="margin:0;flex:1">${esc(room.name)} <span class="tag" style="color:${diff.badge};vertical-align:middle">${diff.name}</span></h2>
-    <button id="pause" onclick="game.paused=!game.paused;this.textContent=game.paused?'▶ Continuar':'Ⅱ Pausa'">Ⅱ Pausa</button>
-    <button onclick="game.speed=game.speed===1?2:1;this.textContent=game.speed+'×'">1×</button>
+    <h2 style="margin:0;flex:1;font-size:clamp(16px,3.5vw,22px)">${esc(room.name)} <span class="tag" style="color:${diff.badge};vertical-align:middle">${diff.name}</span></h2>
+    <button id="zoomBtn" onclick="toggleMobileZoom()">${mobileZoomed ? '🔍 Vista: Cerca' : '🔍 Vista: Completa'}</button>
+    <button id="pause" onclick="game.paused=!game.paused;this.textContent=game.paused?'▶ Seguir':'Ⅱ Pausa'">Ⅱ Pausa</button>
+    <button id="speedBtn" onclick="toggleSpeedManual()">1×</button>
   </div>
-  <div class="row" id="hud" style="margin-bottom:12px"></div>
+  <div class="row" id="hud" style="margin-bottom:10px"></div>
   <div class="layout">
     <section class="panel">
-      <div class="boardwrap"><canvas id="board" aria-label="Tablero de defensa"></canvas></div>
-      <div style="margin-top:10px">
+      <div class="boardwrap ${mobileZoomed ? 'zoomed' : ''}"><canvas id="board" aria-label="Tablero de defensa"></canvas></div>
+      <div style="margin-top:8px">
         <div class="row" style="justify-content:space-between">
-          <span class="hint" style="font-weight:700;color:var(--accent)">1. Selecciona tu torreta y 2. Toca una casilla libre:</span>
-          <button id="clearBrushBtn" class="hidden" style="min-height:28px;padding:3px 9px;font-size:12px" onclick="selectBuildBrush(null)">✕ Quitar selección</button>
+          <span class="hint" style="font-weight:700;color:var(--accent)">1. Selecciona torreta (⛰ Tierra / ✈ Aire) y 2. Toca casilla libre:</span>
+          <button id="clearBrushBtn" class="hidden" style="min-height:28px;padding:3px 9px;font-size:12px" onclick="selectBuildBrush(null)">✕ Quitar</button>
         </div>
         <div id="towerDock" class="dock-bar"></div>
       </div>
-      <p class="hint" style="margin-top:8px">• También puedes tocar cualquier casilla libre sin preseleccionar para abrir el catálogo completo.<br>• Toca una <b>torreta colocada</b> para mostrar su <b>flecha verde ▲ de mejora</b> (hasta Nivel 4).</p>
+      <p class="hint" style="margin-top:6px">• Mantén presionado <b>Shift</b> en el teclado para velocidad <b>2×</b> temporal.<br>• Toca una <b>torreta colocada</b> para mejorarla con su flecha verde ▲ (hasta Nv. 4).</p>
     </section>
     <aside class="panel">
       <h3>Centro de Mando</h3>
-      <p id="status">Prepara tus defensas. Selecciona tu torreta y colócala en el mapa.</p>
-      <button class="primary" style="width:100%;margin-bottom:12px" id="next" onclick="nextWave()">▶ Iniciar Horda 1</button>
-      <div id="wavePreview" class="codex-card" style="margin-bottom:12px"></div>
+      <p id="status">Prepara tus defensas terrestres y antiaéreas.</p>
+      <button class="primary" style="width:100%;margin-bottom:10px" id="next" onclick="nextWave()">▶ Iniciar Horda 1</button>
+      <div id="wavePreview" class="codex-card" style="margin-bottom:10px"></div>
       <div id="result"></div>
     </aside>
   </div>`;
@@ -1029,13 +1115,24 @@ function startGame(route = false, origin = 'editor', diffId = 'medium') {
   draw();
 }
 
+function toggleSpeedManual() {
+  if (!game) return;
+  shiftTurboActive = false;
+  game.speed = game.speed === 1 ? 2 : 1;
+  let btn = $('#speedBtn');
+  if (btn) {
+    btn.textContent = game.speed + '×';
+    btn.classList.toggle('active', game.speed === 2);
+  }
+}
+
 function selectBuildBrush(typeId) {
   if (!game) return;
   game.buildBrush = (game.buildBrush === typeId) ? null : typeId;
   if (game.buildBrush !== null) {
     game.selectedTower = null;
     let spec = TW[game.buildBrush];
-    toast(`Torreta seleccionada: ${spec.name} (${spec.cost} ¤). Toca una casilla libre para colocarla.`);
+    toast(`Seleccionada: ${spec.name} (${spec.airOnly ? '✈ Solo Aire' : '⛰ Solo Tierra'}).`);
   }
   renderTowerDock();
   draw();
@@ -1056,7 +1153,7 @@ function renderTowerDock() {
           <strong style="font-size:12px;color:${spec.color}">${spec.name.split(' ')[0]}</strong>
           <span style="font-size:11.5px;font-weight:700;color:var(--accent)">${spec.cost}¤</span>
         </div>
-        <span style="font-size:10.5px;color:${spec.canAir ? '#38bdf8' : '#fbbf24'}">${spec.canAir ? '✈ Aire/Tierra' : '⛰ Solo Tierra'}</span>
+        <span style="font-size:10.5px;color:${spec.airOnly ? '#38bdf8' : '#fbbf24'}">${spec.airOnly ? '✈ Solo Aire' : '⛰ Solo Tierra'}</span>
       </button>
     `;
   }).join('');
@@ -1086,6 +1183,7 @@ function exitGame() {
   let origin = game.origin;
   if (!game.done && !confirm('¿Abandonar la batalla?')) return;
   game = null;
+  shiftTurboActive = false;
   if (origin === 'editor') editor(); else nav(origin);
 }
 
@@ -1131,7 +1229,7 @@ function getEnemyPos(e) {
 }
 
 // ============================================================================
-// CÁLCULO DE ESTADÍSTICAS DE MEJORA DE TORRETA (NIVELES 1, 2, 3, 4)
+// CÁLCULO DE ESTADÍSTICAS DE MEJORA DE TORRETA
 // ============================================================================
 function getTowerStats(t) {
   let base = TW[t.type];
@@ -1152,7 +1250,6 @@ function handleGameClick(p, clickX, clickY) {
   let g = game;
   if (g.done) return;
 
-  // 1. Verificar clic en flecha de mejora (▲) o vender (✕) de una torreta seleccionada
   if (g.selectedTower) {
     let st = g.selectedTower;
     let cx = st.x + 0.5;
@@ -1189,7 +1286,6 @@ function handleGameClick(p, clickX, clickY) {
     }
   }
 
-  // 2. Seleccionar torreta existente en el tablero
   let existing = g.towers.find(t => eq(t, p));
   if (existing) {
     g.buildBrush = null;
@@ -1207,7 +1303,6 @@ function handleGameClick(p, clickX, clickY) {
     return;
   }
 
-  // 3. Si el jugador ya seleccionó una torreta en la barra inferior (ideal en celular), colocarla aquí
   if (g.buildBrush !== null) {
     let spec = TW[g.buildBrush];
     if (g.money < spec.cost) {
@@ -1218,7 +1313,6 @@ function handleGameClick(p, clickX, clickY) {
     return;
   }
 
-  // 4. Si no hay torreta preseleccionada, abrir el catálogo con protección táctil anti-clic accidental
   showModal(`
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h2 style="margin:0">Selecciona tu Torreta</h2>
@@ -1235,7 +1329,7 @@ function handleGameClick(p, clickX, clickY) {
             <span>${spec.cost} ¤</span>
           </div>
           <small>${spec.desc}</small>
-          <small style="color:${spec.canAir ? '#38bdf8' : '#fbbf24'}">${spec.canAir ? '✈ Ataca Tierra y Aire' : '⛰ Solo objetivos terrestres'} · Daño: ${spec.dmg}</small>
+          <small style="color:${spec.airOnly ? '#38bdf8' : '#fbbf24'}">${spec.airOnly ? '✈ Solo ataca Aviones' : '⛰ Solo ataca Tanques'} · Daño: ${spec.dmg}</small>
         </button>`;
       }).join('')}
     </div>
@@ -1314,7 +1408,7 @@ function step(dt) {
     if (!spec.air) {
       let inSlowAura = g.towers.some(t => {
         let st = getTowerStats(t);
-        return st.special === 'slow' && Math.hypot(t.x - p.x, t.y - p.y) <= st.range;
+        return !st.airOnly && st.special === 'slow' && Math.hypot(t.x - p.x, t.y - p.y) <= st.range;
       });
       if (inSlowAura && !spec.immuneTo.includes('ice')) {
         e.slowTimer = 0.2;
@@ -1338,13 +1432,16 @@ function step(dt) {
     e.p += spec.speed * dt * speedMult;
   }
 
+  // SEPARACIÓN ESTRICTA DE OBJETIVOS:
+  // spec.airOnly === true  -> SOLO ataca enemigos con eSpec.air === true
+  // spec.airOnly === false -> SOLO ataca enemigos con eSpec.air === false
   for (let t of g.towers) {
     let spec = getTowerStats(t);
     let targets = g.enemies
       .filter(e => {
         if (e.hp <= 0) return false;
         let eSpec = EN[e.type];
-        if (eSpec.air && !spec.canAir) return false;
+        if (spec.airOnly !== eSpec.air) return false;
         return Math.hypot(getEnemyPos(e).x - t.x, getEnemyPos(e).y - t.y) <= spec.range;
       })
       .sort((a, b) => {
@@ -1365,7 +1462,7 @@ function step(dt) {
 
     const applyHit = (enemy, baseDmg) => {
       let eSpec = EN[enemy.type];
-      if (eSpec.air && !spec.canAir) return;
+      if (spec.airOnly !== eSpec.air) return;
 
       let finalDmg = baseDmg;
       let label = null;
@@ -1464,6 +1561,7 @@ function step(dt) {
 function finish(win) {
   game.done = true;
   game.running = false;
+  shiftTurboActive = false;
   $('#next').disabled = true;
   $('#status').textContent = win ? '¡Sector asegurado con éxito!' : 'Tu cuartel ha sido destruido.';
   if (win && !db.wins.includes(room.id) && db.rooms.some(r => r.id === room.id)) {
@@ -1641,7 +1739,7 @@ function drawTurret(ctx, x, y, t) {
   }
 
   ctx.fillStyle = '#1e293b';
-  ctx.strokeStyle = '#475569';
+  ctx.strokeStyle = spec.airOnly ? '#38bdf8' : '#475569';
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let i = 0; i < 8; i++) {
@@ -1744,7 +1842,7 @@ function draw() {
     }
   }
 
-  // Dibujo unificado de caminos múltiples y ramificaciones
+  // Caminos
   const pathSet = new Set(room.path.map(p => `${p.x},${p.y}`));
   if (room.hq) pathSet.add(`${room.hq.x},${room.hq.y}`);
   room.spawns.forEach(s => pathSet.add(`${s.x},${s.y}`));
@@ -1841,7 +1939,6 @@ function draw() {
   drawBaseBlock(room.hq, '#0284c7', '⌂', 'CUARTEL');
 
   if (game) {
-    // Resaltar casillas libres cuando hay una torreta seleccionada en el dock táctil
     if (game.buildBrush !== null) {
       ctx.strokeStyle = 'rgba(110, 231, 183, 0.35)';
       ctx.lineWidth = 1.5;
@@ -1988,6 +2085,39 @@ function draw() {
       ctx.fillText(`✕ +${stats.sellValue}¤`, cx, downY);
       ctx.restore();
     }
+  }
+
+  // ============================================================================
+  // MARCO DE SELECCIÓN EN LA CASILLA BAJO EL CURSOR / TOQUE
+  // ============================================================================
+  if (hoverCell && hoverCell.x >= 0 && hoverCell.y >= 0 && hoverCell.x < room.w && hoverCell.y < room.h) {
+    let hx = hoverCell.x * S;
+    let hy = hoverCell.y * S;
+    let blocked = game
+      ? (isGroundOccupied(hoverCell) && !game.towers.some(t => eq(t, hoverCell)))
+      : false;
+
+    ctx.save();
+    if (game && game.buildBrush !== null && !blocked && !game.towers.some(t => eq(t, hoverCell))) {
+      let bSpec = TW[game.buildBrush];
+      ctx.beginPath();
+      ctx.arc((hoverCell.x + 0.5) * S, (hoverCell.y + 0.5) * S, bSpec.range * S, 0, Math.PI * 2);
+      ctx.fillStyle = bSpec.airOnly ? 'rgba(56, 189, 248, 0.14)' : 'rgba(110, 231, 183, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = bSpec.airOnly ? 'rgba(56, 189, 248, 0.6)' : 'rgba(110, 231, 183, 0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.strokeStyle = blocked ? '#f43f5e' : '#6ee7b7';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(hx + 2, hy + 2, S - 4, S - 4);
+
+    ctx.fillStyle = blocked ? 'rgba(244, 63, 94, 0.16)' : 'rgba(110, 231, 183, 0.16)';
+    ctx.fillRect(hx + 2, hy + 2, S - 4, S - 4);
+    ctx.restore();
   }
 }
 
